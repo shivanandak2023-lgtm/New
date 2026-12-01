@@ -1,0 +1,10 @@
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Number to Words - Free Online | CalcTools",
+  description: "Convert numbers to English words with Indian numbering and currency support",
+};
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
+}

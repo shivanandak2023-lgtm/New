@@ -1,0 +1,10 @@
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "PDF Viewer - Free Online | CalcTools",
+  description: "Upload and view PDF files in your browser with zoom, fullscreen, and download",
+};
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
+}
