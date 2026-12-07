@@ -1,0 +1,8 @@
+import { Metadata } from "next";
+export const metadata: Metadata = {
+  title: "UK Self-Assessment Tax Calculator - Free Online | CalcTools",
+  description: "Free UK self-assessment tax calculator for self-employed. Calculate income tax, Class 2 and Class 4 National Insurance, and payments on account for 2024-25.",
+};
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
+}
