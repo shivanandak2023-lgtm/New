@@ -246,31 +246,56 @@ export default function HourlyToSalaryConverterPage() {
         <div className="seo-content tool-card">
           <h2>How to Convert Hourly Wage to Annual Salary</h2>
           <p>
-            To convert an hourly wage to an annual salary, multiply the hourly rate by the number of hours worked per
-            week, then multiply by the number of weeks worked per year. The standard formula assumes 40 hours per week
-            and 52 weeks per year.
+            Converting an hourly wage to an annual salary is essential when comparing job offers, budgeting, or negotiating pay.
+            The standard formula multiplies your hourly rate by the number of hours worked per week and the number of weeks
+            worked per year. For a typical full-time employee in the US or UK, this means 40 hours per week and 52 weeks per year,
+            giving a total of 2,080 working hours annually. For example, an hourly rate of $25 translates to $25 × 40 × 52 = $52,000
+            per year before taxes.
           </p>
 
-          <h2>The Conversion Formula</h2>
-          <p><strong>Annual Salary = Hourly Rate x Hours per Week x Weeks per Year</strong></p>
-          <p>For example, $25/hour x 40 hours x 52 weeks = $52,000/year</p>
+          <h2>The Conversion Formulas</h2>
+          <p><strong>Hourly to Annual:</strong> Annual Salary = Hourly Rate × Hours per Week × Weeks per Year</p>
+          <p><strong>Annual to Hourly:</strong> Hourly Rate = Annual Salary ÷ (Hours per Week × Weeks per Year)</p>
+          <p>
+            For quick mental math: multiply your hourly rate by 2,080 to get your annual salary, or divide your annual
+            salary by 2,080 to find your hourly rate. A $30/hour job pays $62,400/year. A $50,000 salary equals roughly $24.04/hour.
+          </p>
 
-          <h2>Salary to Hourly Conversion</h2>
-          <p>To convert salary to hourly rate, divide the annual salary by total working hours in a year:</p>
-          <p><strong>Hourly Rate = Annual Salary / (Hours per Week x Weeks per Year)</strong></p>
+          <h2>US vs UK Working Hours</h2>
+          <p>
+            In the United States, the standard full-time workweek is 40 hours with no federal requirement for paid vacation,
+            though most employers offer 10-15 days. The Fair Labor Standards Act (FLSA) requires overtime pay at 1.5× for
+            hours exceeding 40 per week. In the United Kingdom, the standard full-time workweek is 37.5 to 40 hours, and
+            employees receive a statutory minimum of 28 days paid holiday (including bank holidays) for full-time workers.
+            When converting hourly to salary in the UK, you may want to use 46-48 working weeks instead of 52 to account
+            for annual leave.
+          </p>
 
-          <h3>Key Considerations</h3>
+          <h2>Key Considerations When Comparing Pay</h2>
           <ul>
-            <li>Standard full-time is 40 hours/week, 52 weeks/year (2,080 hours)</li>
-            <li>If you get unpaid vacation, use 50 weeks instead of 52</li>
-            <li>Overtime hours (over 40/week) are typically paid at 1.5x the regular rate</li>
-            <li>Benefits, taxes, and deductions affect your actual take-home pay</li>
+            <li><strong>Benefits package:</strong> Salaried positions often include health insurance, pension contributions, and paid time off that hourly roles may not — this can add 20-30% to the total compensation value.</li>
+            <li><strong>Overtime eligibility:</strong> Hourly workers in the US earning below $35,568/year are entitled to overtime pay at 1.5× their regular rate under FLSA. Salaried workers above this threshold are often exempt.</li>
+            <li><strong>Tax implications:</strong> Your gross salary is not your take-home pay. Federal, state, and local taxes, plus Social Security and Medicare (FICA) in the US, or Income Tax and National Insurance in the UK, reduce your actual earnings by 20-35%.</li>
+            <li><strong>Part-time adjustments:</strong> If you work fewer than 40 hours per week, your annual equivalent will be proportionally lower. A 30-hour week at $20/hour equals $31,200/year, not $41,600.</li>
+            <li><strong>Unpaid time off:</strong> If your employer does not offer paid vacation, use 50 weeks (or fewer) instead of 52 for a more accurate annual figure.</li>
           </ul>
 
-          <h3>Federal Minimum Wage</h3>
+          <h2>Common Hourly Wage Benchmarks</h2>
           <p>
-            The federal minimum wage in the United States is $7.25 per hour, which equals approximately $15,080 per
-            year for full-time work. Many states and cities have higher minimum wages.
+            The US federal minimum wage is $7.25/hour ($15,080/year), though many states set higher rates — California
+            and New York are above $15/hour. The UK National Living Wage for workers aged 21+ is £11.44/hour (2024-25),
+            equating to roughly £23,795/year for a 40-hour week. The median hourly wage in the US is approximately
+            $22.50/hour ($46,800/year), while in the UK it is around £14.50/hour (£30,160/year). Understanding where
+            your rate falls relative to these benchmarks helps you evaluate whether a job offer is competitive.
+          </p>
+
+          <h2>When to Use This Calculator</h2>
+          <p>
+            This converter is useful when comparing a salaried job offer against a freelance or contract rate, calculating
+            your effective hourly rate for budgeting purposes, determining how much a raise is worth in annual terms,
+            or figuring out the minimum hourly rate you need to meet your annual income goals. It also helps freelancers
+            and contractors set their rates — if you need $60,000/year and work 48 billable weeks, you need to charge
+            at least $31.25/hour.
           </p>
         </div>
       </div>
