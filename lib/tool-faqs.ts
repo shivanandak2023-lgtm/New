@@ -1,4 +1,10 @@
 export const TOOL_FAQS: Record<string, { question: string; answer: string }[]> = {
+  "emi-calculator": [
+    { question: "What is EMI and how is it calculated?", answer: "EMI stands for Equated Monthly Installment. It is the fixed amount you pay each month to repay a loan. EMI is calculated using the formula: EMI = P x r x (1+r)^n / ((1+r)^n - 1), where P is the principal loan amount, r is the monthly interest rate, and n is the total number of installments." },
+    { question: "Does prepaying a loan reduce EMI or tenure?", answer: "Prepaying a loan can reduce either the EMI amount or the loan tenure, depending on the option you choose with your lender. Reducing tenure saves more on total interest, while reducing EMI lowers your monthly outflow. Most banks allow you to choose either option." },
+    { question: "What happens if I miss an EMI payment?", answer: "Missing an EMI payment can result in late payment fees, a negative impact on your credit score, and potential legal action from the lender. It is advisable to set up auto-debit or reminders to avoid missing payments. Contact your bank immediately if you anticipate difficulty making a payment." },
+    { question: "Can I get a loan with zero or low EMI?", answer: "Some lenders offer promotional zero-EMI or low-EMI schemes, especially for consumer products. However, these often include processing fees or hidden charges. For home and car loans, the EMI depends on the loan amount, interest rate, and tenure. Longer tenures reduce EMI but increase total interest paid." },
+  ],
   "uk-ucas-points": [
     { question: "How many UCAS points is a B at A-Level?", answer: "A B grade at A-Level is worth 40 UCAS tariff points. Grades range from A* (56 points) down to E (16 points), with each grade separated by 8 points." },
     { question: "How many UCAS points do you need for university?", answer: "Entry requirements vary by university and course. Russell Group universities typically ask for 128-144 points (e.g. ABB to AAA), while other universities may accept 96-112 points. Always check the specific course requirements on UCAS." },

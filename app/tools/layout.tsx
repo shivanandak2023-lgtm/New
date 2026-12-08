@@ -26,16 +26,20 @@ export default function ToolsLayout({ children }: { children: React.ReactNode })
 
   return (
     <>
-      <Breadcrumbs
-        items={[
-          { label: "Home", href: "/" },
-          { label: categoryName, href: `/#${tool.category}` },
-          { label: tool.name },
-        ]}
-      />
+      <div className="max-w-4xl mx-auto px-4 pt-4">
+        <Breadcrumbs
+          items={[
+            { label: "Home", href: "/" },
+            { label: categoryName, href: `/#${tool.category}` },
+            { label: tool.name },
+          ]}
+        />
+      </div>
       {children}
-      {faqs.length > 0 && <ToolFAQ faqs={faqs} />}
-      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+      <div className="max-w-4xl mx-auto px-4 pb-8">
+        {faqs.length > 0 && <ToolFAQ faqs={faqs} />}
+        <RelatedTools currentSlug={tool.slug} category={tool.category} />
+      </div>
     </>
   );
 }

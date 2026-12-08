@@ -5,11 +5,8 @@ import { SITE_NAME, SITE_URL } from "@/lib/constants";
 import { saveToHistory } from "@/lib/history";
 import CurrencySelector from "@/components/CurrencySelector";
 import { type Currency, getCurrencyFromStorage, formatCurrency } from "@/lib/currency";
-import Breadcrumbs from "@/components/Breadcrumbs";
 import ShareButtons from "@/components/ShareButtons";
 import CalcHistory from "@/components/CalcHistory";
-import RelatedTools from "@/components/RelatedTools";
-import ToolFAQ from "@/components/ToolFAQ";
 import AIInsight from "@/components/AIInsight";
 
 const META = {
@@ -19,28 +16,6 @@ const META = {
   keywords: "emi calculator, loan emi calculator, home loan emi, car loan emi, personal loan emi, monthly emi",
 };
 
-const EMI_FAQS = [
-  {
-    question: "What is EMI and how is it calculated?",
-    answer:
-      "EMI stands for Equated Monthly Installment. It is the fixed amount you pay each month to repay a loan. EMI is calculated using the formula: EMI = P x r x (1+r)^n / ((1+r)^n - 1), where P is the principal loan amount, r is the monthly interest rate, and n is the total number of installments.",
-  },
-  {
-    question: "Does prepaying a loan reduce EMI or tenure?",
-    answer:
-      "Prepaying a loan can reduce either the EMI amount or the loan tenure, depending on the option you choose with your lender. Reducing tenure saves more on total interest, while reducing EMI lowers your monthly outflow. Most banks allow you to choose either option.",
-  },
-  {
-    question: "What happens if I miss an EMI payment?",
-    answer:
-      "Missing an EMI payment can result in late payment fees, a negative impact on your credit score, and potential legal action from the lender. It is advisable to set up auto-debit or reminders to avoid missing payments. Contact your bank immediately if you anticipate difficulty making a payment.",
-  },
-  {
-    question: "Can I get a loan with zero or low EMI?",
-    answer:
-      "Some lenders offer promotional zero-EMI or low-EMI schemes, especially for consumer products. However, these often include processing fees or hidden charges. For home and car loans, the EMI depends on the loan amount, interest rate, and tenure. Longer tenures reduce EMI but increase total interest paid.",
-  },
-];
 
 export default function EMICalculatorPage() {
   const [principal, setPrincipal] = useState<string>("1000000");
@@ -110,14 +85,6 @@ export default function EMICalculatorPage() {
       
 
       <div className="max-w-4xl mx-auto px-4 py-8">
-        <Breadcrumbs
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Finance", href: "/" },
-            { label: "EMI Calculator" },
-          ]}
-        />
-
         <h1 className="text-3xl font-extrabold mb-2">EMI Calculator</h1>
         <p className="text-[var(--muted)] mb-4">
           Calculate your monthly EMI for home loan, car loan, or personal loan. Get a detailed amortization schedule.
@@ -284,9 +251,6 @@ export default function EMICalculatorPage() {
           </ul>
         </div>
 
-        <ToolFAQ faqs={EMI_FAQS} />
-
-        <RelatedTools currentSlug="emi-calculator" category="finance" />
       </div>
 
       <script
