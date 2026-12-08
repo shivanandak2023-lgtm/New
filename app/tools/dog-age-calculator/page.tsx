@@ -4,60 +4,211 @@ import { useState } from "react";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
 
 const META = {
-  title: "Dog Age Calculator - Convert Dog Years to Human Years",
+  title: "Dog Age Calculator - Dog Years to Human Years",
   description:
-    "Free dog age calculator. Convert your dog's age to human years using updated science-based formula. Accounts for breed size with life stage and lifespan info.",
+    "Calculate your dog's age in human years based on breed size. Modern dog age calculator using updated veterinary science, not the old 7x rule. Includes life stage guide, age chart, and health tips.",
   keywords:
-    "dog age calculator, dog years to human years, how old is my dog in human years, dog age chart, dog year calculator, puppy age calculator, dog lifespan calculator, pet age calculator",
+    "dog age calculator, dog years to human years, how old is my dog in human years, dog age chart, puppy age calculator, dog life stage, dog age converter, dog human age equivalent",
 };
 
-const SIZE_CATEGORIES: { key: string; label: string; description: string; yearlyRate: number; avgLifespan: number }[] = [
-  { key: "small", label: "Small", description: "Under 20 lbs (Chihuahua, Pomeranian, Yorkie)", yearlyRate: 4, avgLifespan: 14 },
-  { key: "medium", label: "Medium", description: "20-50 lbs (Beagle, Cocker Spaniel, Bulldog)", yearlyRate: 5, avgLifespan: 12 },
-  { key: "large", label: "Large", description: "50-90 lbs (Lab, Golden Retriever, German Shepherd)", yearlyRate: 6, avgLifespan: 10 },
-  { key: "giant", label: "Giant", description: "90+ lbs (Great Dane, Mastiff, Saint Bernard)", yearlyRate: 7, avgLifespan: 8 },
-];
+type DogSize = "small" | "medium" | "large" | "giant";
 
-function getLifeStage(humanAge: number): { stage: string; color: string } {
-  if (humanAge < 15) return { stage: "Puppy", color: "text-blue-600" };
-  if (humanAge < 24) return { stage: "Junior", color: "text-green-600" };
-  if (humanAge < 50) return { stage: "Adult", color: "text-yellow-700" };
-  if (humanAge < 75) return { stage: "Senior", color: "text-orange-600" };
-  return { stage: "Geriatric", color: "text-red-600" };
+interface CalculationResult {
+  humanAge: number;
+  lifeStage: string;
+  lifeStageColor: string;
+  lifeStageDescription: string;
+  healthTips: string[];
 }
 
-function calcHumanAge(dogYears: number, dogMonths: number, sizeKey: string): number {
-  const size = SIZE_CATEGORIES.find((s) => s.key === sizeKey) || SIZE_CATEGORIES[1];
-  const totalDogYears = dogYears + dogMonths / 12;
+const SIZE_LABELS: Record<DogSize, string> = {
+  small: "Small (under 10kg / 22lbs)",
+  medium: "Medium (10-25kg / 22-55lbs)",
+  large: "Large (25-45kg / 55-100lbs)",
+  giant: "Giant (over 45kg / 100lbs)",
+};
 
+const YEARLY_RATE: Record<DogSize, number> = {
+  small: 4,
+  medium: 5,
+  large: 6,
+  giant: 7,
+};
+
+function calculateHumanAge(years: number, months: number, size: DogSize): number {
+  const totalDogYears = years + months / 12;
   if (totalDogYears <= 0) return 0;
-  if (totalDogYears <= 1) return totalDogYears * 15;
-  if (totalDogYears <= 2) return 15 + (totalDogYears - 1) * 9;
-  return 15 + 9 + (totalDogYears - 2) * size.yearlyRate;
+
+  const rate = YEARLY_RATE[size];
+  let humanAge = 0;
+
+  if (totalDogYears <= 1) {
+    humanAge = totalDogYears * 15;
+  } else if (totalDogYears <= 2) {
+    humanAge = 15 + (totalDogYears - 1) * 9;
+  } else {
+    humanAge = 15 + 9 + (totalDogYears - 2) * rate;
+  }
+
+  return Math.round(humanAge * 10) / 10;
+}
+
+function getLifeStage(dogYears: number, size: DogSize): { stage: string; color: string } {
+  if (size === "small" || size === "medium") {
+    if (dogYears < 0.5) return { stage: "Puppy", color: "#10b981" };
+    if (dogYears < 1) return { stage: "Junior", color: "#22d3ee" };
+    if (dogYears < 7) return { stage: "Adult", color: "#3b82f6" };
+    if (dogYears < 10) return { stage: "Mature", color: "#f59e0b" };
+    if (dogYears < 13) return { stage: "Senior", color: "#f97316" };
+    return { stage: "Geriatric", color: "#ef4444" };
+  } else if (size === "large") {
+    if (dogYears < 0.5) return { stage: "Puppy", color: "#10b981" };
+    if (dogYears < 1) return { stage: "Junior", color: "#22d3ee" };
+    if (dogYears < 6) return { stage: "Adult", color: "#3b82f6" };
+    if (dogYears < 8) return { stage: "Mature", color: "#f59e0b" };
+    if (dogYears < 11) return { stage: "Senior", color: "#f97316" };
+    return { stage: "Geriatric", color: "#ef4444" };
+  } else {
+    if (dogYears < 0.5) return { stage: "Puppy", color: "#10b981" };
+    if (dogYears < 1) return { stage: "Junior", color: "#22d3ee" };
+    if (dogYears < 5) return { stage: "Adult", color: "#3b82f6" };
+    if (dogYears < 7) return { stage: "Mature", color: "#f59e0b" };
+    if (dogYears < 9) return { stage: "Senior", color: "#f97316" };
+    return { stage: "Geriatric", color: "#ef4444" };
+  }
+}
+
+const LIFE_STAGE_INFO: Record<string, { description: string; tips: string[] }> = {
+  Puppy: {
+    description:
+      "Your dog is in the puppy stage -- a time of rapid growth and development. Puppies are curious, energetic, and learning about the world around them. This is the most critical period for socialization and training.",
+    tips: [
+      "Start socialization early -- expose your puppy to different people, animals, and environments.",
+      "Begin basic obedience training with positive reinforcement.",
+      "Follow your vet's vaccination and deworming schedule closely.",
+      "Feed a high-quality puppy food formulated for their expected adult size.",
+      "Schedule frequent vet checkups during the first year.",
+    ],
+  },
+  Junior: {
+    description:
+      "Your dog is in the junior stage -- similar to a human teenager. They are still growing and may test boundaries. Energy levels are high and they are developing their adult personality.",
+    tips: [
+      "Continue consistent training and reinforce good behaviors.",
+      "Provide plenty of exercise appropriate for their developing joints.",
+      "Discuss spay/neuter timing with your veterinarian.",
+      "Transition gradually from puppy food to adult food as recommended by your vet.",
+      "Keep up with dental care -- brush teeth regularly.",
+    ],
+  },
+  Adult: {
+    description:
+      "Your dog is in their prime adult years. They are physically mature, settled in temperament, and typically at their healthiest. This is the longest life stage for most dogs.",
+    tips: [
+      "Maintain regular exercise -- at least 30-60 minutes of activity daily.",
+      "Feed a balanced adult diet and monitor weight to prevent obesity.",
+      "Schedule annual veterinary checkups with bloodwork.",
+      "Keep up with dental cleanings and at-home tooth brushing.",
+      "Provide mental stimulation with puzzle toys and training games.",
+    ],
+  },
+  Mature: {
+    description:
+      "Your dog is entering their mature years -- equivalent to middle age in humans. You may notice them slowing down slightly. Some age-related changes may begin to appear.",
+    tips: [
+      "Switch to twice-yearly veterinary checkups.",
+      "Watch for signs of joint stiffness or arthritis -- consider joint supplements.",
+      "Adjust exercise intensity if needed, but keep them active.",
+      "Monitor for weight gain as metabolism slows.",
+      "Consider switching to a senior-formula diet as your vet recommends.",
+    ],
+  },
+  Senior: {
+    description:
+      "Your dog is a senior. They may sleep more, move more slowly, and show visible signs of aging such as graying fur. Comfort and quality of life become top priorities.",
+    tips: [
+      "Provide orthopedic bedding for joint comfort.",
+      "Keep walks shorter but maintain a regular routine.",
+      "Monitor for vision and hearing changes.",
+      "Watch for cognitive changes like confusion or disorientation.",
+      "Discuss pain management options with your veterinarian.",
+    ],
+  },
+  Geriatric: {
+    description:
+      "Your dog has reached the geriatric stage -- they are well into their golden years. Extra care, comfort, and close veterinary monitoring are essential to maintaining their quality of life.",
+    tips: [
+      "Schedule vet visits every 3-4 months for health monitoring.",
+      "Use ramps or steps to help them access furniture or vehicles.",
+      "Adapt their environment -- non-slip mats, easy-access food and water.",
+      "Provide gentle, low-impact exercise like short walks or swimming.",
+      "Monitor appetite and hydration closely -- changes may indicate illness.",
+    ],
+  },
+};
+
+function generateAgeChart(): { dogAge: number; small: number; medium: number; large: number; giant: number }[] {
+  const chart = [];
+  for (let age = 1; age <= 16; age++) {
+    chart.push({
+      dogAge: age,
+      small: calculateHumanAge(age, 0, "small"),
+      medium: calculateHumanAge(age, 0, "medium"),
+      large: calculateHumanAge(age, 0, "large"),
+      giant: calculateHumanAge(age, 0, "giant"),
+    });
+  }
+  return chart;
 }
 
 const FUN_FACTS = [
-  "A dog's first year equals roughly 15 human years — they grow up fast!",
-  "Small dogs tend to live longer than large dogs, though scientists aren't entirely sure why.",
-  "The oldest verified dog ever was an Australian Cattle Dog named Bluey who lived 29 years and 5 months.",
-  "Dogs age at different rates depending on their size — giant breeds age the fastest.",
-  "A 2-year-old dog is roughly equivalent to a 24-year-old human, not 14 as the old '7x' myth suggests.",
-  "Large breed puppies take longer to mature physically but age faster after their second year.",
+  "The world's oldest dog on record was an Australian Cattle Dog named Bluey who lived to 29 years and 5 months.",
+  "Small breed dogs generally live longer than large breed dogs. A Chihuahua can live 15-20 years, while a Great Dane averages 7-10 years.",
+  "Dogs age much faster in their first two years than in later years -- a 1-year-old dog is roughly equivalent to a 15-year-old human.",
+  "The old 'multiply by 7' rule was debunked decades ago. Dog aging depends heavily on breed size and genetics.",
+  "A dog's first year of life is equivalent to about 15 human years, regardless of size.",
+  "Giant breed dogs like Great Danes and Saint Bernards age the fastest, reaching 'senior' status around age 5-6.",
+  "Mixed-breed dogs often live longer than purebred dogs due to greater genetic diversity.",
+  "Dogs enter their senior years at different ages: small dogs around 10-12, medium dogs around 8-10, large dogs around 7-8, and giant dogs around 5-6.",
 ];
 
+const STAGE_COLORS: Record<string, string> = {
+  Puppy: "#10b981",
+  Junior: "#22d3ee",
+  Adult: "#3b82f6",
+  Mature: "#f59e0b",
+  Senior: "#f97316",
+  Geriatric: "#ef4444",
+};
+
 export default function DogAgeCalculatorPage() {
-  const [dogYears, setDogYears] = useState("5");
-  const [dogMonths, setDogMonths] = useState("0");
-  const [breedSize, setBreedSize] = useState("medium");
+  const [years, setYears] = useState<string>("1");
+  const [months, setMonths] = useState<string>("0");
+  const [size, setSize] = useState<DogSize>("medium");
+  const [result, setResult] = useState<CalculationResult | null>(null);
+  const [showChart, setShowChart] = useState(false);
 
-  const years = Math.max(0, parseInt(dogYears) || 0);
-  const months = Math.max(0, Math.min(11, parseInt(dogMonths) || 0));
-  const humanAge = calcHumanAge(years, months, breedSize);
-  const lifeStage = getLifeStage(humanAge);
-  const size = SIZE_CATEGORIES.find((s) => s.key === breedSize)!;
+  function calculate() {
+    const y = parseInt(years) || 0;
+    const m = parseInt(months) || 0;
+    if (y === 0 && m === 0) return;
 
-  // Build comparison table
-  const comparisonAges = [1, 2, 3, 5, 7, 10, 13, 15];
+    const totalDogYears = y + m / 12;
+    const humanAge = calculateHumanAge(y, m, size);
+    const { stage, color } = getLifeStage(totalDogYears, size);
+    const stageInfo = LIFE_STAGE_INFO[stage];
+
+    setResult({
+      humanAge,
+      lifeStage: stage,
+      lifeStageColor: color,
+      lifeStageDescription: stageInfo.description,
+      healthTips: stageInfo.tips,
+    });
+  }
+
+  const ageChart = generateAgeChart();
+  const gaugePercent = result ? Math.min((result.humanAge / 120) * 100, 100) : 0;
 
   return (
     <>
@@ -65,119 +216,174 @@ export default function DogAgeCalculatorPage() {
       <meta name="description" content={META.description} />
       <meta name="keywords" content={META.keywords} />
       <link rel="canonical" href={`${SITE_URL}/tools/dog-age-calculator`} />
-        <meta property="og:title" content={META.title} />
-        <meta property="og:description" content={META.description} />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content={`/tools/dog-age-calculator`} />
-        <meta name="twitter:card" content="summary" />
-        <meta name="twitter:title" content={META.title} />
-        <meta name="twitter:description" content={META.description} />
+      <meta property="og:title" content={META.title} />
+      <meta property="og:description" content={META.description} />
+      <meta property="og:type" content="website" />
+      <meta property="og:url" content={`/tools/dog-age-calculator`} />
+      <meta name="twitter:card" content="summary" />
+      <meta name="twitter:title" content={META.title} />
+      <meta name="twitter:description" content={META.description} />
 
       <div className="max-w-4xl mx-auto px-4 py-8">
         <div className="mb-6">
-          <a href="/" className="text-sm text-[var(--primary)] hover:underline">&larr; All Tools</a>
+          <a href="/" className="text-[var(--primary)] hover:underline text-sm mb-4 inline-block">&larr; All Tools</a>
         </div>
 
-        <h1 className="text-3xl font-extrabold mb-2">Dog Age Calculator</h1>
-        <p className="text-[var(--muted)] mb-8">
-          Find out how old your dog is in human years using the updated formula that accounts for breed size. The old &quot;multiply by 7&quot; rule is a myth!
+        <h1 className="text-3xl font-extrabold mb-2" style={{ color: "var(--foreground)" }}>
+          Dog Age Calculator
+        </h1>
+        <p className="mb-8" style={{ color: "var(--muted)" }}>
+          Calculate your dog&apos;s age in human years using modern veterinary science. Find out your dog&apos;s life stage and get tailored health tips.
         </p>
 
         <div className="ad-placeholder mb-8">Advertisement</div>
 
+        {/* Calculator */}
         <div className="tool-card mb-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <h2 className="text-lg font-bold mb-4" style={{ color: "var(--foreground)" }}>
+            Enter Your Dog&apos;s Details
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
             <div>
-              <label className="block text-sm font-medium mb-1">Dog&apos;s Age (Years)</label>
-              <input type="number" value={dogYears} onChange={(e) => setDogYears(e.target.value)} className="input-field" min="0" max="30" />
+              <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>
+                Years
+              </label>
+              <select
+                value={years}
+                onChange={(e) => setYears(e.target.value)}
+                className="input-field w-full"
+              >
+                {Array.from({ length: 26 }, (_, i) => i).map((y) => (
+                  <option key={y} value={y.toString()}>{y}</option>
+                ))}
+              </select>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Months</label>
-              <input type="number" value={dogMonths} onChange={(e) => setDogMonths(e.target.value)} className="input-field" min="0" max="11" />
+              <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>
+                Months
+              </label>
+              <select
+                value={months}
+                onChange={(e) => setMonths(e.target.value)}
+                className="input-field w-full"
+              >
+                {Array.from({ length: 12 }, (_, i) => i).map((m) => (
+                  <option key={m} value={m.toString()}>{m}</option>
+                ))}
+              </select>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Breed Size</label>
-              <select value={breedSize} onChange={(e) => setBreedSize(e.target.value)} className="input-field">
-                {SIZE_CATEGORIES.map((s) => (
-                  <option key={s.key} value={s.key}>{s.label} — {s.description}</option>
+              <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>
+                Dog Size
+              </label>
+              <select
+                value={size}
+                onChange={(e) => setSize(e.target.value as DogSize)}
+                className="input-field w-full"
+              >
+                {(Object.keys(SIZE_LABELS) as DogSize[]).map((s) => (
+                  <option key={s} value={s}>{SIZE_LABELS[s]}</option>
                 ))}
               </select>
             </div>
           </div>
+
+          <button onClick={calculate} className="btn-primary">
+            Calculate Dog Age
+          </button>
         </div>
 
-        {(years > 0 || months > 0) && (
+        {/* Results */}
+        {result && (
           <div className="mb-8">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-              <div className="result-card text-center" style={{ background: "#f0fdf4", borderColor: "#bbf7d0" }}>
-                <p className="text-sm text-[var(--muted)] mb-1">Human Equivalent Age</p>
-                <p className="text-3xl font-bold text-green-700">{humanAge.toFixed(1)} years</p>
-              </div>
-              <div className="result-card text-center">
-                <p className="text-sm text-[var(--muted)] mb-1">Life Stage</p>
-                <p className={`text-2xl font-bold ${lifeStage.color}`}>{lifeStage.stage}</p>
-              </div>
-              <div className="result-card text-center" style={{ background: "#fefce8", borderColor: "#fef08a" }}>
-                <p className="text-sm text-[var(--muted)] mb-1">Breed Avg Lifespan</p>
-                <p className="text-2xl font-bold text-amber-700">{size.avgLifespan} years</p>
-              </div>
+            <h2 className="text-xl font-bold mb-4" style={{ color: "var(--foreground)" }}>
+              Results
+            </h2>
+
+            {/* Main Result Card */}
+            <div className="result-card text-center p-6 mb-6" style={{ borderColor: result.lifeStageColor, borderWidth: "2px" }}>
+              <p className="text-sm font-medium mb-1" style={{ color: "var(--muted)" }}>
+                Your {SIZE_LABELS[size].split(" (")[0].toLowerCase()} dog at {years} year{parseInt(years) !== 1 ? "s" : ""}{parseInt(months) > 0 ? ` ${months} month${parseInt(months) !== 1 ? "s" : ""}` : ""} old is approximately
+              </p>
+              <p className="text-5xl font-extrabold mb-2" style={{ color: result.lifeStageColor }}>
+                {result.humanAge}
+              </p>
+              <p className="text-lg font-semibold mb-3" style={{ color: "var(--foreground)" }}>
+                human years old
+              </p>
+              <span
+                className="inline-block text-sm font-bold px-4 py-1.5 rounded-full"
+                style={{ background: result.lifeStageColor, color: "#fff" }}
+              >
+                {result.lifeStage}
+              </span>
             </div>
 
+            {/* Visual Age Gauge */}
             <div className="tool-card mb-6">
-              <h2 className="text-lg font-bold mb-4">Dog-to-Human Age Comparison by Size</h2>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm border-collapse">
-                  <thead>
-                    <tr className="bg-[var(--muted-bg)]">
-                      <th className="border border-[var(--card-border)] px-3 py-2 text-left">Dog Age</th>
-                      {SIZE_CATEGORIES.map((s) => (
-                        <th key={s.key} className={`border border-[var(--card-border)] px-3 py-2 text-right ${s.key === breedSize ? "bg-blue-50 font-bold" : ""}`}>
-                          {s.label}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {comparisonAges.map((age) => (
-                      <tr key={age} className={`hover:bg-[var(--muted-bg)] ${age === years ? "bg-green-50 font-semibold" : ""}`}>
-                        <td className="border border-[var(--card-border)] px-3 py-2">{age} year{age !== 1 ? "s" : ""}</td>
-                        {SIZE_CATEGORIES.map((s) => (
-                          <td key={s.key} className={`border border-[var(--card-border)] px-3 py-2 text-right ${s.key === breedSize ? "bg-blue-50" : ""}`}>
-                            {calcHumanAge(age, 0, s.key).toFixed(0)} human yrs
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <h3 className="text-md font-bold mb-3" style={{ color: "var(--foreground)" }}>
+                Age Meter
+              </h3>
+              <div
+                className="w-full rounded-full h-6 overflow-hidden"
+                style={{ background: "var(--muted-bg)" }}
+              >
+                <div
+                  className="h-6 rounded-full transition-all duration-700 ease-out flex items-center justify-end pr-2"
+                  style={{
+                    width: `${Math.max(gaugePercent, 5)}%`,
+                    background: "linear-gradient(90deg, #10b981, #3b82f6, #f59e0b, #ef4444)",
+                  }}
+                >
+                  <span className="text-xs font-bold text-white drop-shadow">
+                    {result.humanAge} yrs
+                  </span>
+                </div>
               </div>
-            </div>
-
-            <div className="tool-card mb-6">
-              <h2 className="text-lg font-bold mb-4">Life Stages</h2>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                {[
-                  { stage: "Puppy", range: "0-15 human yrs", color: "bg-blue-50 border-blue-200" },
-                  { stage: "Junior", range: "15-24 human yrs", color: "bg-green-50 border-green-200" },
-                  { stage: "Adult", range: "24-50 human yrs", color: "bg-yellow-50 border-yellow-200" },
-                  { stage: "Senior", range: "50-75 human yrs", color: "bg-orange-50 border-orange-200" },
-                  { stage: "Geriatric", range: "75+ human yrs", color: "bg-red-50 border-red-200" },
-                ].map((s) => (
-                  <div key={s.stage} className={`p-3 rounded-lg border ${s.color} text-center ${lifeStage.stage === s.stage ? "ring-2 ring-[var(--primary)]" : ""}`}>
-                    <p className="font-bold text-sm">{s.stage}</p>
-                    <p className="text-xs text-[var(--muted)]">{s.range}</p>
-                  </div>
+              <div className="flex justify-between text-xs mt-1" style={{ color: "var(--muted)" }}>
+                <span>0</span>
+                <span>30</span>
+                <span>60</span>
+                <span>90</span>
+                <span>120</span>
+              </div>
+              <div className="flex gap-3 flex-wrap mt-3">
+                {["Puppy", "Junior", "Adult", "Mature", "Senior", "Geriatric"].map((stage) => (
+                  <span
+                    key={stage}
+                    className="flex items-center gap-1 text-xs"
+                    style={{
+                      color: result.lifeStage === stage ? STAGE_COLORS[stage] : "var(--muted)",
+                      fontWeight: result.lifeStage === stage ? 700 : 400,
+                    }}
+                  >
+                    <span
+                      className="inline-block w-2.5 h-2.5 rounded-full"
+                      style={{ background: STAGE_COLORS[stage] }}
+                    />
+                    {stage}
+                  </span>
                 ))}
               </div>
             </div>
 
-            <div className="result-card mb-6" style={{ background: "#eff6ff", borderColor: "#bfdbfe" }}>
-              <h3 className="font-bold mb-2">Fun Facts About Dog Aging</h3>
-              <ul className="text-sm space-y-2">
-                {FUN_FACTS.map((fact, i) => (
-                  <li key={i} className="flex gap-2">
-                    <span className="text-blue-500 font-bold">&bull;</span>
-                    <span>{fact}</span>
+            {/* Life Stage Description */}
+            <div className="tool-card mb-6">
+              <h3 className="text-md font-bold mb-2" style={{ color: "var(--foreground)" }}>
+                Life Stage: {result.lifeStage}
+              </h3>
+              <p className="text-sm mb-4" style={{ color: "var(--muted)" }}>
+                {result.lifeStageDescription}
+              </p>
+              <h4 className="text-sm font-bold mb-2" style={{ color: "var(--foreground)" }}>
+                Health Tips for the {result.lifeStage} Stage
+              </h4>
+              <ul className="space-y-2">
+                {result.healthTips.map((tip, i) => (
+                  <li key={i} className="flex items-start gap-2 text-sm" style={{ color: "var(--muted)" }}>
+                    <span className="mt-0.5 flex-shrink-0" style={{ color: result.lifeStageColor }}>&#10003;</span>
+                    {tip}
                   </li>
                 ))}
               </ul>
@@ -187,56 +393,150 @@ export default function DogAgeCalculatorPage() {
 
         <div className="ad-placeholder mb-8">Advertisement</div>
 
+        {/* Dog Age Comparison Chart */}
+        <div className="tool-card mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-bold" style={{ color: "var(--foreground)" }}>
+              Dog Age to Human Age Chart
+            </h2>
+            <button
+              onClick={() => setShowChart(!showChart)}
+              className="text-sm font-medium px-3 py-1 rounded border border-[var(--card-border)] hover:border-[var(--primary)] transition-colors"
+              style={{ color: "var(--primary)" }}
+            >
+              {showChart ? "Hide Chart" : "Show Chart"}
+            </button>
+          </div>
+          {showChart && (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm border-collapse">
+                <thead>
+                  <tr className="bg-[var(--muted-bg)]">
+                    <th className="border border-[var(--card-border)] px-3 py-2 text-left">Dog Age</th>
+                    <th className="border border-[var(--card-border)] px-3 py-2 text-right">Small</th>
+                    <th className="border border-[var(--card-border)] px-3 py-2 text-right">Medium</th>
+                    <th className="border border-[var(--card-border)] px-3 py-2 text-right">Large</th>
+                    <th className="border border-[var(--card-border)] px-3 py-2 text-right">Giant</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ageChart.map((row) => (
+                    <tr key={row.dogAge} className="hover:bg-[var(--muted-bg)]">
+                      <td className="border border-[var(--card-border)] px-3 py-2 font-semibold">
+                        {row.dogAge} year{row.dogAge !== 1 ? "s" : ""}
+                      </td>
+                      <td className="border border-[var(--card-border)] px-3 py-2 text-right">{row.small}</td>
+                      <td className="border border-[var(--card-border)] px-3 py-2 text-right">{row.medium}</td>
+                      <td className="border border-[var(--card-border)] px-3 py-2 text-right">{row.large}</td>
+                      <td className="border border-[var(--card-border)] px-3 py-2 text-right">{row.giant}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="text-xs mt-2" style={{ color: "var(--muted)" }}>
+                Human equivalent ages based on modern veterinary calculations by breed size
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Life Stage Guide */}
+        <div className="tool-card mb-8">
+          <h2 className="text-lg font-bold mb-4" style={{ color: "var(--foreground)" }}>
+            Dog Life Stages Explained
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {Object.entries(LIFE_STAGE_INFO).map(([stage, info]) => (
+              <div key={stage} className="result-card">
+                <h3 className="font-semibold mb-1 flex items-center gap-2" style={{ color: "var(--foreground)" }}>
+                  <span className="inline-block w-3 h-3 rounded-full" style={{ background: STAGE_COLORS[stage] }} />
+                  {stage}
+                </h3>
+                <p className="text-sm" style={{ color: "var(--muted)" }}>
+                  {info.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Fun Facts */}
+        <div className="tool-card mb-8">
+          <h2 className="text-lg font-bold mb-4" style={{ color: "var(--foreground)" }}>
+            Fun Facts About Dog Aging
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {FUN_FACTS.map((fact, i) => (
+              <div key={i} className="result-card flex items-start gap-3">
+                <span className="text-2xl flex-shrink-0" role="img" aria-label="paw">&#128054;</span>
+                <p className="text-sm" style={{ color: "var(--muted)" }}>{fact}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="ad-placeholder mb-8">Advertisement</div>
+
+        {/* SEO Content */}
         <div className="seo-content tool-card">
-          <h2>Dog Age Calculator: The Truth About Dog Years</h2>
+          <h2>How Does the Dog Age Calculator Work?</h2>
           <p>
-            For decades, people have used the simple &quot;multiply by 7&quot; rule to convert dog years to human years.
-            However, veterinary science has shown that this method is inaccurate. Dogs mature much faster in their first two
-            years of life and then age at different rates depending on their breed size. This dog age calculator uses the
-            updated, scientifically-backed formula to give you a more accurate conversion from dog years to human years.
+            This dog age calculator uses a modern, science-based formula to convert your dog&apos;s age into human equivalent years.
+            Unlike the outdated &quot;multiply by 7&quot; rule, our calculator accounts for the fact that dogs mature much faster
+            in their first two years of life, and that <strong>breed size</strong> plays a significant role in how quickly a dog ages.
+            A one-year-old dog, regardless of size, is roughly equivalent to a 15-year-old human -- far more mature than the
+            7-year estimate the old rule would suggest.
           </p>
 
-          <h2>How the Updated Dog Age Formula Works</h2>
+          <h2>Why the 7-Year Rule Is Wrong</h2>
           <p>
-            The modern approach to calculating a dog&apos;s age in human years recognizes three phases of aging. The first year
-            of a dog&apos;s life is equivalent to approximately 15 human years — a one-year-old dog is essentially a teenager.
-            The second year adds about 9 more human years, making a two-year-old dog roughly 24 in human terms. After age
-            two, each additional year varies by breed size: small dogs age about 4 human years per dog year, medium dogs age
-            about 5, large dogs about 6, and giant breeds about 7.
+            The idea that one dog year equals seven human years has been around for decades, but veterinary science has long
+            recognized it as inaccurate. Dogs do not age at a constant rate throughout their lives. The first year of a dog&apos;s
+            life involves an extraordinary amount of physical and cognitive development -- a one-year-old dog is sexually mature
+            and physically grown, which is nothing like a seven-year-old child. After the rapid maturation of the first two years,
+            dogs age more gradually, and the rate depends heavily on their size. Small dogs tend to live considerably longer than
+            large and giant breeds, and their aging slows more after the initial growth period.
           </p>
 
-          <h2>Why Breed Size Matters</h2>
+          <h2>The Modern Dog Age Formula</h2>
           <p>
-            Smaller dogs tend to live significantly longer than larger dogs. A Chihuahua or toy poodle may live 14 to 18 years,
-            while a Great Dane typically lives only 7 to 10 years. Scientists believe this is because larger dogs grow more
-            rapidly, putting greater stress on their bodies and potentially accelerating age-related diseases. Giant breed dogs
-            reach their senior years much earlier, which is why their yearly aging rate in human years is higher.
+            The formula used in this calculator is based on guidelines from the American Veterinary Medical Association and updated
+            research on canine aging. Here is how it works:
+          </p>
+          <ul>
+            <li><strong>First year:</strong> 15 human years for all sizes. This accounts for the rapid development from puppy to near-adult maturity.</li>
+            <li><strong>Second year:</strong> 9 additional human years for all sizes. By age two, most dogs are fully grown and equivalent to roughly a 24-year-old human.</li>
+            <li><strong>Each year after that:</strong> The rate depends on breed size -- small dogs add about 4 human years per dog year, medium dogs add 5, large dogs add 6, and giant breeds add 7.</li>
+          </ul>
+
+          <h2>How Dog Size Affects Aging</h2>
+          <p>
+            One of the most fascinating aspects of canine aging is the relationship between body size and lifespan. Smaller dogs
+            like Chihuahuas, Toy Poodles, and Dachshunds commonly live 14-18 years, while giant breeds like Great Danes, Irish
+            Wolfhounds, and Saint Bernards often live only 7-10 years. Scientists believe this difference relates to the accelerated
+            growth rate of larger dogs, which may increase the rate of cellular damage and age-related diseases. Giant breed puppies
+            can grow from 1 pound to over 100 pounds in their first year -- an extraordinary metabolic demand that appears to
+            contribute to a shorter overall lifespan.
           </p>
 
-          <h2>Dog Life Stages Explained</h2>
+          <h2>Understanding Dog Life Stages</h2>
           <p>
-            Understanding your dog&apos;s life stage helps you provide appropriate care. Puppies (up to 15 human years
-            equivalent) need frequent meals, socialization, and training. Junior dogs (15 to 24 human years) are still
-            energetic but reaching physical maturity. Adult dogs (24 to 50 human years) are in their prime and need regular
-            exercise and preventive care. Senior dogs (50 to 75 human years) may slow down and need more veterinary checkups.
-            Geriatric dogs (75+ human years) require special attention to comfort, mobility, and age-related conditions.
+            Dogs progress through six recognized life stages: <strong>Puppy, Junior, Adult, Mature, Senior, and Geriatric</strong>.
+            Each stage has distinct characteristics and health needs. Puppies require frequent vaccinations and socialization.
+            Junior dogs need consistent training and appropriate exercise. Adults are in their prime and benefit from regular
+            checkups and preventive care. Mature dogs may start showing early signs of aging and benefit from more frequent
+            veterinary visits. Senior dogs often need joint support, dental care, and adjusted nutrition. Geriatric dogs require
+            the most attentive care, with frequent vet visits and environmental adaptations for comfort and safety.
           </p>
 
-          <h2>Average Lifespan by Breed Size</h2>
+          <h2>Tips for Helping Your Dog Age Well</h2>
           <p>
-            Small breeds (under 20 pounds) typically live 12 to 16 years. Medium breeds (20 to 50 pounds) average 10 to 14
-            years. Large breeds (50 to 90 pounds) usually live 8 to 12 years. Giant breeds (over 90 pounds) have the shortest
-            lifespans, averaging 6 to 10 years. Mixed breed dogs often live slightly longer than purebreds of similar size
-            due to greater genetic diversity, a phenomenon known as hybrid vigor.
-          </p>
-
-          <h3>Tips for Helping Your Dog Age Well</h3>
-          <p>
-            Regular veterinary checkups, a balanced diet appropriate for your dog&apos;s size and age, daily exercise, dental
-            care, and mental stimulation can all help your dog live a longer, healthier life. Senior dogs benefit from
-            joint supplements, orthopedic beds, and shorter but more frequent walks. Maintaining a healthy weight is one of
-            the most important things you can do — studies show that lean dogs live an average of two years longer than
-            overweight dogs.
+            Regardless of your dog&apos;s current life stage, there are steps you can take to promote a long, healthy life.
+            Maintain a healthy weight -- obesity is one of the leading preventable causes of reduced lifespan in dogs. Provide
+            regular exercise appropriate for their age and breed. Keep up with dental care, as periodontal disease can affect
+            overall health. Feed a high-quality diet suited to their life stage. Schedule regular veterinary checkups -- annually
+            for adult dogs and twice yearly for seniors. Finally, provide mental stimulation through training, puzzle toys, and
+            social interaction. A well-cared-for dog can enjoy many happy, healthy years with their family.
           </p>
         </div>
       </div>

@@ -2,7 +2,7 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Concrete Calculator - Free Online | CalcTools",
-  description: "Calculate how much concrete you need in cubic yards and bags",
+  description: "Calculate how much concrete you need for slabs, footings, columns, and stairs. Free concrete volume calculator in metric and imperial.",
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
