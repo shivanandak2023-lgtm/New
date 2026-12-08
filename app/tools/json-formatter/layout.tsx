@@ -3,6 +3,7 @@ import { Metadata } from "next";
 export const metadata: Metadata = {
   title: "JSON Formatter - Free Online | CalcTools",
   description: "Format, validate, and beautify JSON data",
+  alternates: { canonical: "https://new-three-omega-54.vercel.app/tools/json-formatter" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
