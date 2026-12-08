@@ -13,10 +13,11 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  async rewrites() {
+  async redirects() {
     return TOOLS.map((tool) => ({
       source: `/${tool.slug}`,
       destination: `/tools/${tool.slug}`,
+      permanent: true,
     }));
   },
 };

@@ -19,13 +19,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: tool.category === FINANCE_CATEGORY ? 0.9 : 0.8,
   }));
 
-  const toolPagesRoot = TOOLS.map((tool) => ({
-    url: `${SITE_URL}/${tool.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "monthly" as const,
-    priority: tool.category === FINANCE_CATEGORY ? 0.9 : 0.8,
-  }));
-
   const blogPages = BLOG_POSTS.map((slug) => ({
     url: `${SITE_URL}/blog/${slug}`,
     lastModified: new Date(),
@@ -59,7 +52,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.3,
     },
     ...toolPagesCanonical,
-    ...toolPagesRoot,
     ...blogPages,
   ];
 }
