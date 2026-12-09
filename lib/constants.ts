@@ -368,4 +368,7 @@ export const TOOLS: Tool[] = [
   { name: "住宅ローン計算", slug: "jp-mortgage-calculator", description: "住宅ローンの返済額をシミュレーション。ボーナス払い・繰上返済対応", category: "finance", icon: "🇯🇵", keywords: ["住宅ローン計算", "住宅ローンシミュレーション", "ローン返済額", "ボーナス払い", "住宅ローン金利"] },
   { name: "年次有給休暇計算", slug: "jp-paid-leave-calculator", description: "入社日から有給休暇の付与日数を自動計算。正社員・パート対応", category: "finance", icon: "🇯🇵", keywords: ["有給休暇計算", "年休計算", "有給日数", "有給休暇付与日数", "パート有給計算", "年次有給休暇"] },
   { name: "干支・血液型占い", slug: "jp-zodiac-calculator", description: "干支・星座・血液型から性格診断。相性チャート・干支早見表付き", category: "health", icon: "🇯🇵", keywords: ["干支計算", "十二支", "血液型性格", "星座占い", "干支早見表", "血液型相性"] },
+  // German-Language Utility Tools
+  { name: "Online Zwischenablage", slug: "de-clipboard", description: "Text & Dateien zwischen Geräten mit 4-stelligem Code teilen", category: "text", icon: "🇩🇪", keywords: ["online zwischenablage", "text teilen", "datei teilen", "clipboard online", "zwischenablage teilen"] },
+  { name: "オンラインクリップボード", slug: "jp-clipboard", description: "4桁のコードでデバイス間でテキスト・ファイルを共有", category: "text", icon: "🇯🇵", keywords: ["オンラインクリップボード", "テキスト共有", "ファイル共有", "デバイス間共有", "クリップボード"] },
 ];
