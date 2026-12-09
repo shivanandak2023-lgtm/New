@@ -18,17 +18,57 @@ interface ConnectionInfo {
   rtt: string;
 }
 
+// Gauge config
+const CX = 200;
+const CY = 200;
+const R = 160;
+const ARC_WIDTH = 24;
+const START_ANGLE = 135; // degrees from 12 o'clock (bottom-left)
+const END_ANGLE = 405;   // bottom-right (270 deg sweep)
+const SWEEP = END_ANGLE - START_ANGLE;
+
+// Scale: non-linear for better low-speed resolution
+const SCALE_POINTS = [0, 5, 10, 25, 50, 100, 200];
+const SCALE_FRACS = [0, 0.05, 0.12, 0.25, 0.42, 0.65, 1.0];
+
+function speedToFrac(speed: number): number {
+  const clamped = Math.min(Math.max(speed, 0), 200);
+  for (let i = 0; i < SCALE_POINTS.length - 1; i++) {
+    if (clamped <= SCALE_POINTS[i + 1]) {
+      const range = SCALE_POINTS[i + 1] - SCALE_POINTS[i];
+      const fracRange = SCALE_FRACS[i + 1] - SCALE_FRACS[i];
+      return SCALE_FRACS[i] + ((clamped - SCALE_POINTS[i]) / range) * fracRange;
+    }
+  }
+  return 1;
+}
+
+function fracToAngle(frac: number): number {
+  return START_ANGLE + frac * SWEEP;
+}
+
+function angleToXY(angleDeg: number, radius: number): [number, number] {
+  const rad = (angleDeg - 90) * (Math.PI / 180);
+  return [CX + radius * Math.cos(rad), CY + radius * Math.sin(rad)];
+}
+
+function describeArc(startAngle: number, endAngle: number, radius: number): string {
+  const [sx, sy] = angleToXY(startAngle, radius);
+  const [ex, ey] = angleToXY(endAngle, radius);
+  const largeArc = endAngle - startAngle > 180 ? 1 : 0;
+  return `M ${sx} ${sy} A ${radius} ${radius} 0 ${largeArc} 1 ${ex} ${ey}`;
+}
+
 export default function InternetSpeedTestPage() {
   const [connectionInfo, setConnectionInfo] = useState<ConnectionInfo | null>(null);
   const [testing, setTesting] = useState(false);
   const [currentSpeed, setCurrentSpeed] = useState(0);
   const [finalSpeed, setFinalSpeed] = useState<number | null>(null);
   const [duration, setDuration] = useState(0);
-  const [fileSize, setFileSize] = useState(0);
   const [error, setError] = useState("");
   const [phase, setPhase] = useState<"idle" | "testing" | "done">("idle");
-  const animRef = useRef<number>(0);
-  const needleAngleRef = useRef(0);
+  const needleRef = useRef<SVGGElement>(null);
+  const animatedFracRef = useRef(0);
 
   useEffect(() => {
     function detectConnection() {
@@ -58,7 +98,8 @@ export default function InternetSpeedTestPage() {
     if (speed >= 50) return "#3b82f6";
     if (speed >= 25) return "#8b5cf6";
     if (speed >= 10) return "#f59e0b";
-    return "#ef4444";
+    if (speed > 0) return "#ef4444";
+    return "#94a3b8";
   }, []);
 
   const getSpeedRating = useCallback((speed: number): string => {
@@ -69,12 +110,30 @@ export default function InternetSpeedTestPage() {
     return "Slow";
   }, []);
 
-  // Convert speed to angle: 0 Mbps = -135deg, 200+ Mbps = 135deg (270deg arc)
-  const speedToAngle = useCallback((speed: number): number => {
-    const maxSpeed = 200;
-    const clamped = Math.min(speed, maxSpeed);
-    return -135 + (clamped / maxSpeed) * 270;
-  }, []);
+  // Smooth needle animation
+  useEffect(() => {
+    const targetFrac = speedToFrac(currentSpeed);
+    let frame: number;
+    function animate() {
+      const diff = targetFrac - animatedFracRef.current;
+      if (Math.abs(diff) > 0.001) {
+        animatedFracRef.current += diff * 0.1;
+        const angle = fracToAngle(animatedFracRef.current);
+        if (needleRef.current) {
+          needleRef.current.setAttribute("transform", `rotate(${angle} ${CX} ${CY})`);
+        }
+        frame = requestAnimationFrame(animate);
+      } else {
+        animatedFracRef.current = targetFrac;
+        const angle = fracToAngle(targetFrac);
+        if (needleRef.current) {
+          needleRef.current.setAttribute("transform", `rotate(${angle} ${CX} ${CY})`);
+        }
+      }
+    }
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
+  }, [currentSpeed]);
 
   async function runSpeedTest() {
     setTesting(true);
@@ -82,9 +141,8 @@ export default function InternetSpeedTestPage() {
     setFinalSpeed(null);
     setCurrentSpeed(0);
     setPhase("testing");
-    needleAngleRef.current = -135;
+    animatedFracRef.current = 0;
 
-    // Multiple test files of different sizes for progressive testing
     const testFiles = [
       { url: "https://speed.cloudflare.com/__down?bytes=500000", size: 500000 },
       { url: "https://speed.cloudflare.com/__down?bytes=1000000", size: 1000000 },
@@ -92,7 +150,6 @@ export default function InternetSpeedTestPage() {
       { url: "https://speed.cloudflare.com/__down?bytes=5000000", size: 5000000 },
     ];
 
-    const speeds: number[] = [];
     let totalBytes = 0;
     let totalMs = 0;
 
@@ -106,12 +163,8 @@ export default function InternetSpeedTestPage() {
         const ms = endTime - startTime;
         const bytes = blob.size;
         const speedMbps = (bytes * 8) / (ms / 1000) / (1024 * 1024);
-
         totalBytes += bytes;
         totalMs += ms;
-        speeds.push(speedMbps);
-
-        // Update live speed with animation
         setCurrentSpeed(speedMbps);
       }
 
@@ -119,21 +172,18 @@ export default function InternetSpeedTestPage() {
       setFinalSpeed(avgSpeed);
       setCurrentSpeed(avgSpeed);
       setDuration(Math.round(totalMs));
-      setFileSize(totalBytes);
       setPhase("done");
     } catch {
-      // Fallback: use Network Information API estimate
       const nav = navigator as Navigator & { connection?: { downlink?: number } };
       const estimate = nav.connection?.downlink;
       if (estimate) {
         setFinalSpeed(estimate);
         setCurrentSpeed(estimate);
         setDuration(0);
-        setFileSize(0);
         setPhase("done");
-        setError("Could not run direct speed test. Showing browser's network estimate instead.");
+        setError("Could not run direct speed test. Showing browser estimate.");
       } else {
-        setError("Speed test failed. Try using Chrome or Edge for best results.");
+        setError("Speed test failed. Try Chrome or Edge for best results.");
         setPhase("idle");
       }
     } finally {
@@ -141,29 +191,36 @@ export default function InternetSpeedTestPage() {
     }
   }
 
-  // Animated needle
-  useEffect(() => {
-    const targetAngle = speedToAngle(currentSpeed);
-    let frame: number;
-    function animate() {
-      const diff = targetAngle - needleAngleRef.current;
-      if (Math.abs(diff) > 0.5) {
-        needleAngleRef.current += diff * 0.08;
-        animRef.current = needleAngleRef.current;
-        const el = document.getElementById("speed-needle");
-        if (el) el.style.transform = `rotate(${needleAngleRef.current}deg)`;
-        frame = requestAnimationFrame(animate);
-      } else {
-        needleAngleRef.current = targetAngle;
-        const el = document.getElementById("speed-needle");
-        if (el) el.style.transform = `rotate(${targetAngle}deg)`;
-      }
-    }
-    frame = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(frame);
-  }, [currentSpeed, speedToAngle]);
-
   const displaySpeed = phase === "done" && finalSpeed !== null ? finalSpeed : Math.round(currentSpeed * 100) / 100;
+  const activeColor = phase !== "idle" ? getSpeedColor(displaySpeed) : "#94a3b8";
+
+  // Build colored arc segments
+  const arcSegments = [
+    { from: 0, to: 0.05, color: "#ef4444" },   // 0-5 Slow
+    { from: 0.05, to: 0.12, color: "#f97316" }, // 5-10
+    { from: 0.12, to: 0.25, color: "#f59e0b" }, // 10-25
+    { from: 0.25, to: 0.42, color: "#8b5cf6" }, // 25-50
+    { from: 0.42, to: 0.65, color: "#3b82f6" }, // 50-100
+    { from: 0.65, to: 1.0, color: "#22c55e" },  // 100-200
+  ];
+
+  // Build tick marks
+  const ticks: { frac: number; label: string; major: boolean }[] = [
+    { frac: SCALE_FRACS[0], label: "0", major: true },
+    { frac: SCALE_FRACS[1], label: "5", major: false },
+    { frac: SCALE_FRACS[2], label: "10", major: true },
+    { frac: SCALE_FRACS[3], label: "25", major: true },
+    { frac: SCALE_FRACS[4], label: "50", major: true },
+    { frac: SCALE_FRACS[5], label: "100", major: true },
+    { frac: SCALE_FRACS[6], label: "200", major: true },
+  ];
+
+  // Minor ticks between majors
+  const minorTicks: number[] = [];
+  for (let i = 0; i < SCALE_FRACS.length - 1; i++) {
+    const mid = (SCALE_FRACS[i] + SCALE_FRACS[i + 1]) / 2;
+    minorTicks.push(mid);
+  }
 
   return (
     <>
@@ -187,139 +244,196 @@ export default function InternetSpeedTestPage() {
           Test your internet download speed with a live speedometer gauge.
         </p>
 
-        {/* Speedometer */}
+        {/* Speedometer Card */}
         <div className="tool-card mb-8">
           <div className="flex flex-col items-center">
-            {/* SVG Speedometer Gauge */}
-            <div className="relative" style={{ width: 320, height: 200 }}>
-              <svg viewBox="0 0 320 200" width="320" height="200">
-                {/* Background arc */}
-                <path
-                  d="M 40 180 A 120 120 0 1 1 280 180"
-                  fill="none"
-                  stroke="var(--card-border)"
-                  strokeWidth="20"
-                  strokeLinecap="round"
-                />
-                {/* Colored segments */}
-                {/* Red: 0-10 Mbps (0-5% of arc) */}
-                <path
-                  d="M 40 180 A 120 120 0 0 1 48.5 136"
-                  fill="none"
-                  stroke="#ef4444"
-                  strokeWidth="20"
-                  strokeLinecap="round"
-                  opacity="0.8"
-                />
-                {/* Orange: 10-25 Mbps (5-12.5%) */}
-                <path
-                  d="M 48.5 136 A 120 120 0 0 1 72 95"
-                  fill="none"
-                  stroke="#f59e0b"
-                  strokeWidth="20"
-                  opacity="0.8"
-                />
-                {/* Purple: 25-50 Mbps */}
-                <path
-                  d="M 72 95 A 120 120 0 0 1 130 64"
-                  fill="none"
-                  stroke="#8b5cf6"
-                  strokeWidth="20"
-                  opacity="0.8"
-                />
-                {/* Blue: 50-100 Mbps */}
-                <path
-                  d="M 130 64 A 120 120 0 0 1 230 70"
-                  fill="none"
-                  stroke="#3b82f6"
-                  strokeWidth="20"
-                  opacity="0.8"
-                />
-                {/* Green: 100-200 Mbps */}
-                <path
-                  d="M 230 70 A 120 120 0 0 1 280 180"
-                  fill="none"
-                  stroke="#22c55e"
-                  strokeWidth="20"
-                  strokeLinecap="round"
-                  opacity="0.8"
-                />
-                {/* Scale labels */}
-                <text x="30" y="198" fontSize="11" fill="var(--muted)" textAnchor="middle">0</text>
-                <text x="38" y="128" fontSize="11" fill="var(--muted)" textAnchor="middle">10</text>
-                <text x="62" y="82" fontSize="11" fill="var(--muted)" textAnchor="middle">25</text>
-                <text x="118" y="50" fontSize="11" fill="var(--muted)" textAnchor="middle">50</text>
-                <text x="216" y="50" fontSize="11" fill="var(--muted)" textAnchor="end">100</text>
-                <text x="290" y="198" fontSize="11" fill="var(--muted)" textAnchor="middle">200</text>
-              </svg>
+            {/* SVG Gauge */}
+            <svg viewBox="0 0 400 260" width="100%" style={{ maxWidth: 460 }}>
+              <defs>
+                {/* Glow filter */}
+                <filter id="needle-glow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <filter id="center-glow" x="-100%" y="-100%" width="300%" height="300%">
+                  <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
 
-              {/* Needle */}
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: 20,
-                  left: "50%",
-                  width: 4,
-                  height: 110,
-                  marginLeft: -2,
-                  transformOrigin: "bottom center",
-                  transform: "rotate(-135deg)",
-                  transition: phase === "idle" ? "none" : undefined,
-                }}
-                id="speed-needle"
-              >
-                <div style={{
-                  width: 0,
-                  height: 0,
-                  borderLeft: "6px solid transparent",
-                  borderRight: "6px solid transparent",
-                  borderBottom: `90px solid ${phase !== "idle" ? getSpeedColor(currentSpeed) : "var(--muted)"}`,
-                  marginLeft: -4,
-                }} />
-              </div>
-
-              {/* Center circle */}
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: 10,
-                  left: "50%",
-                  width: 24,
-                  height: 24,
-                  marginLeft: -12,
-                  borderRadius: "50%",
-                  background: phase !== "idle" ? getSpeedColor(currentSpeed) : "var(--muted)",
-                  boxShadow: `0 0 10px ${phase !== "idle" ? getSpeedColor(currentSpeed) : "transparent"}`,
-                }}
+              {/* Background track */}
+              <path
+                d={describeArc(START_ANGLE, END_ANGLE, R)}
+                fill="none"
+                stroke="var(--card-border)"
+                strokeWidth={ARC_WIDTH}
+                strokeLinecap="round"
+                opacity="0.4"
               />
-            </div>
 
-            {/* Speed Display */}
-            <div className="text-center mt-2">
-              <p
-                className="text-5xl font-black tabular-nums"
-                style={{ color: phase !== "idle" ? getSpeedColor(displaySpeed) : "var(--foreground)" }}
+              {/* Colored arc segments */}
+              {arcSegments.map((seg, i) => {
+                const a1 = fracToAngle(seg.from);
+                const a2 = fracToAngle(seg.to);
+                return (
+                  <path
+                    key={i}
+                    d={describeArc(a1, a2, R)}
+                    fill="none"
+                    stroke={seg.color}
+                    strokeWidth={ARC_WIDTH}
+                    strokeLinecap={i === 0 ? "round" : i === arcSegments.length - 1 ? "round" : "butt"}
+                    opacity="0.85"
+                  />
+                );
+              })}
+
+              {/* Active arc (shows progress) */}
+              {phase !== "idle" && (
+                <path
+                  d={describeArc(START_ANGLE, fracToAngle(speedToFrac(displaySpeed)), R)}
+                  fill="none"
+                  stroke="white"
+                  strokeWidth={ARC_WIDTH + 2}
+                  strokeLinecap="round"
+                  opacity="0.15"
+                />
+              )}
+
+              {/* Major tick marks + labels */}
+              {ticks.map((tick, i) => {
+                const angle = fracToAngle(tick.frac);
+                const [ox, oy] = angleToXY(angle, R + ARC_WIDTH / 2 + 4);
+                const [ix, iy] = angleToXY(angle, R + ARC_WIDTH / 2 + (tick.major ? 16 : 10));
+                const [lx, ly] = angleToXY(angle, R + ARC_WIDTH / 2 + 28);
+                return (
+                  <g key={i}>
+                    <line
+                      x1={ox} y1={oy} x2={ix} y2={iy}
+                      stroke="var(--foreground)"
+                      strokeWidth={tick.major ? 2.5 : 1.5}
+                      opacity={tick.major ? 0.6 : 0.3}
+                      strokeLinecap="round"
+                    />
+                    {tick.major && (
+                      <text
+                        x={lx} y={ly}
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        fontSize="12"
+                        fontWeight="600"
+                        fill="var(--muted)"
+                      >
+                        {tick.label}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+
+              {/* Minor tick marks */}
+              {minorTicks.map((frac, i) => {
+                const angle = fracToAngle(frac);
+                const [ox, oy] = angleToXY(angle, R + ARC_WIDTH / 2 + 4);
+                const [ix, iy] = angleToXY(angle, R + ARC_WIDTH / 2 + 10);
+                return (
+                  <line
+                    key={`m-${i}`}
+                    x1={ox} y1={oy} x2={ix} y2={iy}
+                    stroke="var(--foreground)"
+                    strokeWidth="1"
+                    opacity="0.2"
+                    strokeLinecap="round"
+                  />
+                );
+              })}
+
+              {/* Needle group */}
+              <g
+                ref={needleRef}
+                transform={`rotate(${fracToAngle(0)} ${CX} ${CY})`}
+                filter={phase !== "idle" ? "url(#needle-glow)" : undefined}
+              >
+                {/* Needle shadow */}
+                <line
+                  x1={CX} y1={CY}
+                  x2={CX} y2={CY - R + 20}
+                  stroke="black"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  opacity="0.1"
+                />
+                {/* Needle body — tapered */}
+                <polygon
+                  points={`${CX - 5},${CY + 8} ${CX + 5},${CY + 8} ${CX + 1.5},${CY - R + 25} ${CX - 1.5},${CY - R + 25}`}
+                  fill={activeColor}
+                />
+                {/* Needle tip */}
+                <circle cx={CX} cy={CY - R + 25} r="3" fill={activeColor} />
+              </g>
+
+              {/* Center hub */}
+              <circle cx={CX} cy={CY} r="16" fill={activeColor} filter={phase !== "idle" ? "url(#center-glow)" : undefined} />
+              <circle cx={CX} cy={CY} r="10" fill="var(--card)" />
+              <circle cx={CX} cy={CY} r="5" fill={activeColor} />
+
+              {/* Speed text in center */}
+              <text
+                x={CX} y={CY + 50}
+                textAnchor="middle"
+                fontSize="48"
+                fontWeight="900"
+                fill={activeColor}
+                fontFamily="system-ui, sans-serif"
               >
                 {phase === "idle" ? "—" : displaySpeed}
-              </p>
-              <p className="text-lg font-medium" style={{ color: "var(--muted)" }}>Mbps</p>
+              </text>
+              <text
+                x={CX} y={CY + 72}
+                textAnchor="middle"
+                fontSize="16"
+                fontWeight="500"
+                fill="var(--muted)"
+                fontFamily="system-ui, sans-serif"
+              >
+                Mbps
+              </text>
               {phase === "done" && finalSpeed !== null && (
-                <p className="text-sm font-semibold mt-1" style={{ color: getSpeedColor(finalSpeed) }}>
+                <text
+                  x={CX} y={CY + 92}
+                  textAnchor="middle"
+                  fontSize="14"
+                  fontWeight="700"
+                  fill={getSpeedColor(finalSpeed)}
+                  fontFamily="system-ui, sans-serif"
+                >
                   {getSpeedRating(finalSpeed)}
-                </p>
+                </text>
               )}
               {phase === "testing" && (
-                <p className="text-sm mt-1" style={{ color: "var(--primary)" }}>
-                  <span className="inline-block animate-pulse">Testing speed...</span>
-                </p>
+                <text
+                  x={CX} y={CY + 92}
+                  textAnchor="middle"
+                  fontSize="13"
+                  fill="var(--primary)"
+                  fontFamily="system-ui, sans-serif"
+                >
+                  <tspan>Testing speed...</tspan>
+                </text>
               )}
-            </div>
+            </svg>
 
             {/* Test Button */}
             <button
               onClick={runSpeedTest}
               disabled={testing}
-              className="btn-primary mt-6 px-10 py-3 text-lg font-bold disabled:opacity-50"
+              className="btn-primary mt-4 px-12 py-3.5 text-lg font-bold disabled:opacity-50"
               style={{ borderRadius: 50 }}
             >
               {testing ? (
@@ -338,7 +452,7 @@ export default function InternetSpeedTestPage() {
             <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800">{error}</div>
           )}
 
-          {/* Results after test */}
+          {/* Results */}
           {phase === "done" && finalSpeed !== null && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
               <div className="result-card text-center">
@@ -346,21 +460,15 @@ export default function InternetSpeedTestPage() {
                 <p className="text-xs" style={{ color: "var(--muted)" }}>Download Speed</p>
               </div>
               <div className="result-card text-center">
-                <p className="text-xl font-bold" style={{ color: "var(--foreground)" }}>
-                  {(finalSpeed / 8).toFixed(1)} MB/s
-                </p>
+                <p className="text-xl font-bold" style={{ color: "var(--foreground)" }}>{(finalSpeed / 8).toFixed(1)} MB/s</p>
                 <p className="text-xs" style={{ color: "var(--muted)" }}>Megabytes/sec</p>
               </div>
               <div className="result-card text-center">
-                <p className="text-xl font-bold" style={{ color: "var(--foreground)" }}>
-                  {connectionInfo?.rtt || "N/A"}
-                </p>
+                <p className="text-xl font-bold" style={{ color: "var(--foreground)" }}>{connectionInfo?.rtt || "N/A"}</p>
                 <p className="text-xs" style={{ color: "var(--muted)" }}>Ping (RTT)</p>
               </div>
               <div className="result-card text-center">
-                <p className="text-xl font-bold" style={{ color: "var(--foreground)" }}>
-                  {duration > 0 ? `${(duration / 1000).toFixed(1)}s` : "Est."}
-                </p>
+                <p className="text-xl font-bold" style={{ color: "var(--foreground)" }}>{duration > 0 ? `${(duration / 1000).toFixed(1)}s` : "Est."}</p>
                 <p className="text-xs" style={{ color: "var(--muted)" }}>Test Duration</p>
               </div>
             </div>
