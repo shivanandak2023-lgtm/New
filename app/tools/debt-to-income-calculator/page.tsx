@@ -70,7 +70,6 @@ export default function DebtToIncomeCalculatorPage() {
         <title>{META.title} | {SITE_NAME}</title>
         <meta name="description" content={META.description} />
         <meta name="keywords" content={META.keywords} />
-        <link rel="canonical" href={`${SITE_URL}/tools/debt-to-income-calculator`} />
         <meta property="og:title" content={META.title} />
         <meta property="og:description" content={META.description} />
         <meta property="og:type" content="website" />

@@ -45,7 +45,6 @@ export default function MetaTagGeneratorPage() {
       lines.push(`<meta name="robots" content="${robots}" />`);
     }
     if (canonical) {
-      lines.push(`<link rel="canonical" href="${canonical}" />`);
     }
 
     // Open Graph
@@ -101,7 +100,6 @@ export default function MetaTagGeneratorPage() {
         <title>{META.title} | {SITE_NAME}</title>
         <meta name="description" content={META.description} />
         <meta name="keywords" content={META.keywords} />
-        <link rel="canonical" href={`${SITE_URL}/tools/meta-tag-generator`} />
       
 
       <div className="max-w-4xl mx-auto px-4 py-8">

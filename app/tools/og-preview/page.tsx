@@ -29,7 +29,6 @@ export default function OgPreviewPage() {
         <title>{META.title} | {SITE_NAME}</title>
         <meta name="description" content={META.description} />
         <meta name="keywords" content={META.keywords} />
-        <link rel="canonical" href={`${SITE_URL}/tools/og-preview`} />
       
 
       <div className="max-w-4xl mx-auto px-4 py-8">

@@ -169,7 +169,6 @@ export default function BusinessCardGeneratorPage() {
       <title>{META.title} | {SITE_NAME}</title>
       <meta name="description" content={META.description} />
       <meta name="keywords" content={META.keywords} />
-      <link rel="canonical" href={`${SITE_URL}/tools/business-card-generator`} />
         <meta property="og:title" content={META.title} />
         <meta property="og:description" content={META.description} />
         <meta property="og:type" content="website" />
