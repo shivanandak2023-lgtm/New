@@ -75,19 +75,33 @@ export default function HomePage() {
         </section>
       )}
 
-      <section className="max-w-6xl mx-auto px-4 pb-12">
+      {/* Sticky search bar above tools on mobile */}
+      <div className="sticky top-14 sm:top-16 z-40 bg-[var(--background)] border-b border-[var(--card-border)] px-4 py-2 sm:hidden">
+        <div className="relative">
+          <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+          <input
+            type="text"
+            placeholder="Search tools..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] px-3 py-2 pl-9 text-sm outline-none focus:border-[var(--primary)] transition-all placeholder:text-[var(--muted)]"
+          />
+        </div>
+      </div>
+
+      <section className="max-w-6xl mx-auto px-3 sm:px-4 pb-12 pt-3 sm:pt-0">
         {search.trim() ? (
           <>
-            <h2 className="text-xl font-bold mb-4">
+            <h2 className="text-base sm:text-xl font-bold mb-3 sm:mb-4">
               {filteredTools.length} result{filteredTools.length !== 1 ? "s" : ""} for &ldquo;{search}&rdquo;
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+            <div className="grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-5">
               {filteredTools.map((tool) => (
                 <ToolCard key={tool.slug} tool={tool} />
               ))}
             </div>
             {filteredTools.length === 0 && (
-              <p className="text-center text-[var(--muted)] py-12">
+              <p className="text-center text-[var(--muted)] py-12 text-sm">
                 No tools found. Try a different search term.
               </p>
             )}
@@ -97,11 +111,11 @@ export default function HomePage() {
             const catTools = TOOLS.filter((t) => t.category === cat.slug);
             if (catTools.length === 0) return null;
             return (
-              <div key={cat.slug} id={cat.slug} className="mb-10">
-                <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+              <div key={cat.slug} id={cat.slug} className="mb-6 sm:mb-10">
+                <h2 className="text-base sm:text-xl font-bold mb-2.5 sm:mb-4 flex items-center gap-2">
                   <span>{cat.icon}</span> {cat.name}
                 </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+                <div className="grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-5">
                   {catTools.map((tool) => (
                     <ToolCard key={tool.slug} tool={tool} />
                   ))}
@@ -206,14 +220,12 @@ function ToolCard({ tool }: { tool: (typeof TOOLS)[number] }) {
   return (
     <a
       href={`/tools/${tool.slug}`}
-      className="tool-card flex flex-col gap-1.5 sm:gap-2 no-underline text-inherit active:scale-[0.98] transition-transform"
+      className="tool-card no-underline text-inherit active:scale-[0.97] transition-transform flex flex-col items-center text-center sm:items-start sm:text-left gap-1 sm:gap-2 p-2.5 sm:p-5"
       style={{ WebkitTapHighlightColor: "transparent" }}
     >
-      <div className="flex items-center gap-2.5 sm:gap-3">
-        <span className="text-xl sm:text-2xl shrink-0">{tool.icon}</span>
-        <h3 className="font-semibold text-sm sm:text-base leading-snug">{tool.name}</h3>
-      </div>
-      <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed line-clamp-2">{tool.description}</p>
+      <span className="text-2xl sm:text-2xl">{tool.icon}</span>
+      <h3 className="font-semibold text-[11px] sm:text-base leading-tight sm:leading-snug">{tool.name}</h3>
+      <p className="hidden sm:block text-sm text-[var(--muted)] leading-relaxed line-clamp-2">{tool.description}</p>
     </a>
   );
 }
