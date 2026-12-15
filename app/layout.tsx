@@ -123,35 +123,45 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         <main className="flex-1">{children}</main>
 
-        <footer className="bg-[var(--card)] border-t border-[var(--card-border)] mt-16">
-          <div className="max-w-6xl mx-auto px-4 py-10">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              <div>
-                <h3 className="font-bold text-lg mb-3">{SITE_NAME}</h3>
-                <p className="text-sm text-[var(--muted)] leading-relaxed">
-                  Free online calculators and tools for finance, math, health, development, and more. No signup required.
+        <footer className="bg-[var(--card)] border-t border-[var(--card-border)] mt-10 sm:mt-16">
+          <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10">
+            {/* Mobile: compact 2-column layout. Desktop: 3-column */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 sm:gap-8">
+              {/* Brand - full width on mobile */}
+              <div className="col-span-2 sm:col-span-1 pb-4 sm:pb-0 border-b sm:border-b-0 border-[var(--card-border)]">
+                <div className="flex items-center gap-2 mb-2">
+                  <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+                    <rect width="28" height="28" rx="6" fill="#2563eb" />
+                    <text x="14" y="20" textAnchor="middle" fill="white" fontSize="16" fontWeight="bold" fontFamily="Inter, sans-serif">C</text>
+                  </svg>
+                  <span className="font-bold text-base">{SITE_NAME}</span>
+                </div>
+                <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
+                  Free online calculators and tools for finance, math, health, and more.
                 </p>
               </div>
+              {/* Quick Links */}
               <div>
-                <h4 className="font-semibold text-sm uppercase tracking-wider mb-3 text-[var(--muted)]">Quick Links</h4>
-                <ul className="space-y-2 text-sm">
-                  <li><a href="/" className="text-[var(--muted)] hover:text-[var(--primary)]">Home</a></li>
-                  <li><a href="/blog" className="text-[var(--muted)] hover:text-[var(--primary)]">Blog</a></li>
-                  <li><a href="/about" className="text-[var(--muted)] hover:text-[var(--primary)]">About</a></li>
-                  <li><a href="/privacy-policy" className="text-[var(--muted)] hover:text-[var(--primary)]">Privacy Policy</a></li>
+                <h4 className="font-semibold text-xs uppercase tracking-wider mb-2 sm:mb-3 text-[var(--muted)]">Quick Links</h4>
+                <ul className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm">
+                  <li><a href="/" className="text-[var(--muted)] hover:text-[var(--primary)] transition-colors">Home</a></li>
+                  <li><a href="/blog" className="text-[var(--muted)] hover:text-[var(--primary)] transition-colors">Blog</a></li>
+                  <li><a href="/about" className="text-[var(--muted)] hover:text-[var(--primary)] transition-colors">About</a></li>
+                  <li><a href="/privacy-policy" className="text-[var(--muted)] hover:text-[var(--primary)] transition-colors">Privacy</a></li>
                 </ul>
               </div>
+              {/* Popular Tools */}
               <div>
-                <h4 className="font-semibold text-sm uppercase tracking-wider mb-3 text-[var(--muted)]">Popular Tools</h4>
-                <ul className="space-y-2 text-sm">
-                  <li><a href="/tools/emi-calculator" className="text-[var(--muted)] hover:text-[var(--primary)]">EMI Calculator</a></li>
-                  <li><a href="/tools/gst-calculator" className="text-[var(--muted)] hover:text-[var(--primary)]">GST Calculator</a></li>
-                  <li><a href="/tools/qr-code-generator" className="text-[var(--muted)] hover:text-[var(--primary)]">QR Code Generator</a></li>
-                  <li><a href="/tools/image-compressor" className="text-[var(--muted)] hover:text-[var(--primary)]">Image Compressor</a></li>
+                <h4 className="font-semibold text-xs uppercase tracking-wider mb-2 sm:mb-3 text-[var(--muted)]">Popular Tools</h4>
+                <ul className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm">
+                  <li><a href="/tools/bmi-calculator" className="text-[var(--muted)] hover:text-[var(--primary)] transition-colors">BMI Calculator</a></li>
+                  <li><a href="/tools/percentage-calculator" className="text-[var(--muted)] hover:text-[var(--primary)] transition-colors">Percentage Calc</a></li>
+                  <li><a href="/tools/mortgage-calculator" className="text-[var(--muted)] hover:text-[var(--primary)] transition-colors">Mortgage Calc</a></li>
+                  <li><a href="/tools/calorie-calculator" className="text-[var(--muted)] hover:text-[var(--primary)] transition-colors">Calorie Calc</a></li>
                 </ul>
               </div>
             </div>
-            <div className="border-t border-[var(--card-border)] mt-8 pt-6 text-center text-sm text-[var(--muted)]">
+            <div className="border-t border-[var(--card-border)] mt-6 sm:mt-8 pt-4 sm:pt-6 text-center text-xs sm:text-sm text-[var(--muted)]">
               &copy; 2026 {SITE_NAME}. All rights reserved.
             </div>
           </div>
