@@ -907,15 +907,18 @@ export default function PdfEditorPage() {
 
       // Embed fonts — build a lookup map for family+bold+italic combos
       const fontMap: Record<string, Awaited<ReturnType<typeof pdfDoc.embedFont>>> = {};
-      const fontDefs: [string, string][] = [
-        ["Helvetica-0-0", "Helvetica"], ["Helvetica-1-0", "Helvetica-Bold"],
-        ["Helvetica-0-1", "Helvetica-Oblique"], ["Helvetica-1-1", "Helvetica-BoldOblique"],
-        ["Times-0-0", "TimesRoman"], ["Times-1-0", "TimesRoman-Bold"],
-        ["Times-0-1", "TimesRoman-Italic"], ["Times-1-1", "TimesRoman-BoldItalic"],
-        ["Courier-0-0", "Courier"], ["Courier-1-0", "Courier-Bold"],
-        ["Courier-0-1", "Courier-Oblique"], ["Courier-1-1", "Courier-BoldOblique"],
-      ];
-      for (const [key, sf] of fontDefs) fontMap[key] = await pdfDoc.embedFont(StandardFonts[sf as keyof typeof StandardFonts]);
+      fontMap["Helvetica-0-0"] = await pdfDoc.embedFont(StandardFonts.Helvetica);
+      fontMap["Helvetica-1-0"] = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+      fontMap["Helvetica-0-1"] = await pdfDoc.embedFont(StandardFonts.HelveticaOblique);
+      fontMap["Helvetica-1-1"] = await pdfDoc.embedFont(StandardFonts.HelveticaBoldOblique);
+      fontMap["Times-0-0"] = await pdfDoc.embedFont(StandardFonts.TimesRoman);
+      fontMap["Times-1-0"] = await pdfDoc.embedFont(StandardFonts.TimesRomanBold);
+      fontMap["Times-0-1"] = await pdfDoc.embedFont(StandardFonts.TimesRomanItalic);
+      fontMap["Times-1-1"] = await pdfDoc.embedFont(StandardFonts.TimesRomanBoldItalic);
+      fontMap["Courier-0-0"] = await pdfDoc.embedFont(StandardFonts.Courier);
+      fontMap["Courier-1-0"] = await pdfDoc.embedFont(StandardFonts.CourierBold);
+      fontMap["Courier-0-1"] = await pdfDoc.embedFont(StandardFonts.CourierOblique);
+      fontMap["Courier-1-1"] = await pdfDoc.embedFont(StandardFonts.CourierBoldOblique);
       const getFont = (fam: string, b: boolean, i: boolean) => {
         const f = ["Helvetica", "Times", "Courier"].includes(fam) ? fam : "Helvetica";
         return fontMap[`${f}-${b ? 1 : 0}-${i ? 1 : 0}`];
