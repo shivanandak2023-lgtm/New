@@ -1183,8 +1183,8 @@ export default function PdfEditorPage() {
 
     if (el.type === "whiteout") {
       return (
-        <div key={el.id} className={`pdf-element ${isSelected ? "selected" : ""}`}
-          style={{ ...style, background: "#fff" }} onMouseDown={(e) => startDrag(e, el.id)} onClick={select}>
+        <div key={el.id} className={`pdf-element pdf-whiteout-element ${isSelected ? "selected" : ""}`}
+          style={{ ...style, background: "#ffffff", zIndex: 10, boxShadow: "none" }} onMouseDown={(e) => startDrag(e, el.id)} onClick={select}>
           {resizeHandle}
         </div>
       );
