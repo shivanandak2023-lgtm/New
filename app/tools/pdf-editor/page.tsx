@@ -115,6 +115,11 @@ export default function PdfEditorPage() {
     fontSize: number;
     fontFamily: string;
     modified: boolean;
+    // Original PDF coordinates (bottom-left origin) for precise saving
+    pdfX: number;
+    pdfY: number;
+    pdfWidth: number;
+    pdfFontSize: number;
   }
   const [pdfTextItems, setPdfTextItems] = useState<PdfTextItem[]>([]);
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
@@ -287,6 +292,11 @@ export default function PdfEditorPage() {
               fontSize: fontSize * (viewport.width / renderScale) / pageViewport.width,
               fontFamily: ti.fontName?.includes("Bold") ? "Helvetica" : "Helvetica",
               modified: false,
+              // Store original PDF coords directly
+              pdfX: tx[4],
+              pdfY: tx[5],
+              pdfWidth: ti.width || 100,
+              pdfFontSize: fontSize,
             });
           }
         }
@@ -1067,41 +1077,32 @@ export default function PdfEditorPage() {
         }
       }
 
-      // Handle modified existing text items
+      // Handle modified existing text items — use stored PDF coordinates directly
       const modifiedTexts = pdfTextItems.filter((t) => t.modified);
       const helveticaFont = fontMap["Helvetica-0-0"];
       for (const t of modifiedTexts) {
         const pageIdx = t.page - 1;
         if (pageIdx < 0 || pageIdx >= pages.length) continue;
         const pdfPage = pages[pageIdx];
-        const { width: pdfW, height: pdfH } = pdfPage.getSize();
-        const dims = pageDims.current.get(t.page);
-        if (!dims) continue;
-        const scaleX = pdfW / dims.w;
-        const scaleY = pdfH / dims.h;
 
-        const pdfFontSize = t.fontSize * scaleY;
-        const rectX = t.x * scaleX - 2;
-        const rectH = t.height * scaleY + 8;
-        const rectY = pdfH - (t.y * scaleY) - rectH + 2;
-        // Use original width for whiteout (covers old text fully)
-        const origTextWidth = helveticaFont.widthOfTextAtSize(t.originalText, pdfFontSize);
-        const rectW = Math.max(t.width * scaleX, origTextWidth) + 6;
+        // Use original PDF coordinates (no conversion needed)
+        const fs = t.pdfFontSize;
+        const padding = 4;
 
-        // Whiteout original text — large enough to fully cover
+        // Whiteout: cover original text at exact PDF position
         pdfPage.drawRectangle({
-          x: rectX,
-          y: rectY,
-          width: rectW,
-          height: rectH,
+          x: t.pdfX - padding,
+          y: t.pdfY - padding,
+          width: t.pdfWidth + padding * 2,
+          height: fs + padding * 2,
           color: rgb(1, 1, 1),
         });
 
-        // Draw new text at same position
+        // Draw new text at exact same PDF position
         pdfPage.drawText(t.text, {
-          x: t.x * scaleX,
-          y: rectY + 3,
-          size: pdfFontSize,
+          x: t.pdfX,
+          y: t.pdfY,
+          size: fs,
           font: helveticaFont,
           color: rgb(0, 0, 0),
         });
