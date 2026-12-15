@@ -1,0 +1,421 @@
+/* ===== PDF Editor Toolbar ===== */
+.pdf-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--card-border, #e5e7eb);
+  border-radius: 12px;
+  flex-wrap: wrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.pdf-toolbar .tb-sep {
+  width: 1px;
+  height: 28px;
+  background: var(--card-border, #e5e7eb);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+.pdf-toolbar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--foreground, #1a1a1a);
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s;
+  min-height: 36px;
+}
+
+.pdf-toolbar button:hover {
+  background: var(--muted-bg, #f3f4f6);
+}
+
+.pdf-toolbar button.active {
+  background: var(--primary, #2563eb);
+  color: #fff;
+  border-color: var(--primary, #2563eb);
+}
+
+.pdf-toolbar button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pdf-toolbar select,
+.pdf-toolbar input[type="number"] {
+  padding: 4px 8px;
+  border: 1px solid var(--card-border, #e5e7eb);
+  border-radius: 6px;
+  font-size: 13px;
+  background: var(--card-bg, #fff);
+  color: var(--foreground, #1a1a1a);
+  max-width: 90px;
+}
+
+.pdf-toolbar input[type="color"] {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--card-border, #e5e7eb);
+  border-radius: 6px;
+  padding: 2px;
+  cursor: pointer;
+  background: none;
+}
+
+/* ===== Canvas Container ===== */
+.pdf-workspace {
+  display: flex;
+  gap: 0;
+  margin-top: 16px;
+  min-height: 600px;
+}
+
+.pdf-sidebar {
+  width: 140px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  max-height: 80vh;
+  padding: 8px;
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--card-border, #e5e7eb);
+  border-radius: 12px 0 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pdf-sidebar.hidden {
+  display: none;
+}
+
+.pdf-thumb {
+  cursor: pointer;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 0.15s;
+  position: relative;
+}
+
+.pdf-thumb.active {
+  border-color: var(--primary, #2563eb);
+}
+
+.pdf-thumb canvas {
+  width: 100%;
+  display: block;
+}
+
+.pdf-thumb-label {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.pdf-canvas-area {
+  flex: 1;
+  overflow: auto;
+  background: #e5e7eb;
+  border: 1px solid var(--card-border, #e5e7eb);
+  border-radius: 0 12px 12px 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  max-height: 80vh;
+}
+
+.pdf-sidebar.hidden + .pdf-canvas-area {
+  border-radius: 12px;
+}
+
+/* ===== Page Wrapper ===== */
+.pdf-page-wrapper {
+  position: relative;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.pdf-page-wrapper canvas.pdf-render-canvas {
+  display: block;
+}
+
+/* Overlay for elements on each page */
+.pdf-page-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pdf-page-overlay.interactive {
+  pointer-events: auto;
+}
+
+/* Drawing canvas overlay */
+.pdf-draw-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+/* ===== Element overlays ===== */
+.pdf-element {
+  position: absolute;
+  cursor: move;
+  pointer-events: auto;
+  user-select: none;
+}
+
+.pdf-element.selected {
+  outline: 2px solid var(--primary, #2563eb);
+  outline-offset: 1px;
+}
+
+.pdf-text-element {
+  min-width: 20px;
+  min-height: 20px;
+  padding: 2px 4px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pdf-text-element:focus {
+  outline: 2px solid var(--primary, #2563eb);
+  outline-offset: 1px;
+  cursor: text;
+}
+
+.pdf-image-element img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.pdf-shape-element {
+  pointer-events: auto;
+}
+
+/* Resize handle */
+.pdf-resize-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--primary, #2563eb);
+  border: 1px solid #fff;
+  border-radius: 2px;
+  cursor: nwse-resize;
+  right: -5px;
+  bottom: -5px;
+  pointer-events: auto;
+}
+
+/* ===== Signature Modal ===== */
+.pdf-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.pdf-modal {
+  background: var(--card-bg, #fff);
+  border-radius: 16px;
+  padding: 24px;
+  width: 90%;
+  max-width: 500px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.pdf-modal h3 {
+  margin: 0 0 16px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.pdf-modal canvas {
+  width: 100%;
+  height: 200px;
+  border: 2px solid var(--card-border, #e5e7eb);
+  border-radius: 8px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.pdf-modal-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+
+/* ===== Page info bar ===== */
+.pdf-page-info {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted, #6b7280);
+  margin-top: -16px;
+  margin-bottom: 8px;
+}
+
+/* ===== Drop Zone ===== */
+.pdf-dropzone {
+  border: 2px dashed var(--card-border, #e5e7eb);
+  border-radius: 12px;
+  padding: 48px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.pdf-dropzone:hover,
+.pdf-dropzone.dragover {
+  border-color: var(--primary, #2563eb);
+  background: rgba(37, 99, 235, 0.04);
+}
+
+/* ===== Text options bar ===== */
+.pdf-text-options {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--card-border, #e5e7eb);
+  border-radius: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.pdf-text-options label {
+  font-weight: 500;
+  margin-right: 2px;
+}
+
+.pdf-text-options select,
+.pdf-text-options input[type="number"] {
+  padding: 3px 6px;
+  border: 1px solid var(--card-border, #e5e7eb);
+  border-radius: 4px;
+  font-size: 13px;
+  background: var(--card-bg, #fff);
+  color: var(--foreground);
+}
+
+.pdf-text-options input[type="color"] {
+  width: 28px;
+  height: 28px;
+  padding: 1px;
+  border: 1px solid var(--card-border, #e5e7eb);
+  border-radius: 4px;
+  cursor: pointer;
+  background: none;
+}
+
+.pdf-text-options button {
+  padding: 4px 10px;
+  border: 1px solid var(--card-border, #e5e7eb);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pdf-text-options button.active {
+  background: var(--primary, #2563eb);
+  color: #fff;
+  border-color: var(--primary, #2563eb);
+}
+
+/* ===== Loading spinner ===== */
+.pdf-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px;
+  color: var(--muted, #6b7280);
+  font-size: 15px;
+}
+
+.pdf-spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--card-border, #e5e7eb);
+  border-top-color: var(--primary, #2563eb);
+  border-radius: 50%;
+  animation: pdf-spin 0.8s linear infinite;
+}
+
+@keyframes pdf-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .pdf-toolbar {
+    gap: 2px;
+    padding: 6px 8px;
+  }
+
+  .pdf-toolbar button {
+    padding: 5px 7px;
+    font-size: 13px;
+  }
+
+  .pdf-sidebar {
+    width: 90px;
+  }
+
+  .pdf-canvas-area {
+    padding: 12px;
+  }
+
+  .pdf-toolbar .tb-label {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .pdf-sidebar {
+    display: none !important;
+  }
+
+  .pdf-canvas-area {
+    border-radius: 12px;
+    padding: 8px;
+  }
+}

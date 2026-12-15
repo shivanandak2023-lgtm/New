@@ -371,4 +371,6 @@ export const TOOLS: Tool[] = [
   // German-Language Utility Tools
   { name: "Online Zwischenablage", slug: "de-clipboard", description: "Text & Dateien zwischen Geräten mit 4-stelligem Code teilen", category: "text", icon: "🇩🇪", keywords: ["online zwischenablage", "text teilen", "datei teilen", "clipboard online", "zwischenablage teilen"] },
   { name: "オンラインクリップボード", slug: "jp-clipboard", description: "4桁のコードでデバイス間でテキスト・ファイルを共有", category: "text", icon: "🇯🇵", keywords: ["オンラインクリップボード", "テキスト共有", "ファイル共有", "デバイス間共有", "クリップボード"] },
+  // PDF Editor
+  { name: "PDF Editor", slug: "pdf-editor", description: "Edit PDFs online — add text, images, signatures, shapes, and annotations", category: "file", icon: "📝", keywords: ["pdf editor", "edit pdf online", "pdf editor free", "add text to pdf", "pdf annotation", "sign pdf online"] },
 ];
