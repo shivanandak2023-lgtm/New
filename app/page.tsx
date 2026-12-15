@@ -27,9 +27,9 @@ export default function HomePage() {
           </p>
           <div className="max-w-xl mx-auto relative">
             <svg
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-              width="20"
-              height="20"
+              className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+              width="18"
+              height="18"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -42,10 +42,10 @@ export default function HomePage() {
             </svg>
             <input
               type="text"
-              placeholder="Search tools... (e.g., EMI, GST, QR Code)"
+              placeholder="Search 303+ tools..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-xl border-2 border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] px-4 py-3.5 sm:py-4 pl-12 sm:pl-14 text-base shadow-md outline-none focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--primary)]/10 transition-all placeholder:text-[var(--muted)]"
+              className="w-full rounded-xl border-2 border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] px-4 py-3 sm:py-4 pl-10 sm:pl-14 text-sm sm:text-base shadow-md outline-none focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--primary)]/10 transition-all placeholder:text-[var(--foreground)]/40"
               aria-label="Search tools"
             />
           </div>
