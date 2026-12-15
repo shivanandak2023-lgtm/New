@@ -860,16 +860,15 @@ export default function PdfEditorPage() {
 
       // Embed fonts — build a lookup map for family+bold+italic combos
       const fontMap: Record<string, Awaited<ReturnType<typeof pdfDoc.embedFont>>> = {};
-      const S = StandardFonts;
-      const fontDefs: [string, typeof S.Helvetica][] = [
-        ["Helvetica-0-0", S.Helvetica], ["Helvetica-1-0", S.HelveticaBold],
-        ["Helvetica-0-1", S.HelveticaOblique], ["Helvetica-1-1", S.HelveticaBoldOblique],
-        ["Times-0-0", S.TimesRoman], ["Times-1-0", S.TimesRomanBold],
-        ["Times-0-1", S.TimesRomanItalic], ["Times-1-1", S.TimesRomanBoldItalic],
-        ["Courier-0-0", S.Courier], ["Courier-1-0", S.CourierBold],
-        ["Courier-0-1", S.CourierOblique], ["Courier-1-1", S.CourierBoldOblique],
+      const fontDefs: [string, string][] = [
+        ["Helvetica-0-0", "Helvetica"], ["Helvetica-1-0", "Helvetica-Bold"],
+        ["Helvetica-0-1", "Helvetica-Oblique"], ["Helvetica-1-1", "Helvetica-BoldOblique"],
+        ["Times-0-0", "TimesRoman"], ["Times-1-0", "TimesRoman-Bold"],
+        ["Times-0-1", "TimesRoman-Italic"], ["Times-1-1", "TimesRoman-BoldItalic"],
+        ["Courier-0-0", "Courier"], ["Courier-1-0", "Courier-Bold"],
+        ["Courier-0-1", "Courier-Oblique"], ["Courier-1-1", "Courier-BoldOblique"],
       ];
-      for (const [key, sf] of fontDefs) fontMap[key] = await pdfDoc.embedFont(sf);
+      for (const [key, sf] of fontDefs) fontMap[key] = await pdfDoc.embedFont(StandardFonts[sf as keyof typeof StandardFonts]);
       const getFont = (fam: string, b: boolean, i: boolean) => {
         const f = ["Helvetica", "Times", "Courier"].includes(fam) ? fam : "Helvetica";
         return fontMap[`${f}-${b ? 1 : 0}-${i ? 1 : 0}`];
@@ -1019,7 +1018,7 @@ export default function PdfEditorPage() {
       }
 
       const finalBytes = await pdfDoc.save();
-      const blob = new Blob([finalBytes.buffer as ArrayBuffer], { type: "application/pdf" });
+      const blob = new Blob([new Uint8Array(finalBytes)], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1085,130 +1084,48 @@ export default function PdfEditorPage() {
       );
     }
 
+    const select = (e: React.MouseEvent) => { e.stopPropagation(); setSelectedId(el.id); };
+    const resizeHandle = isSelected ? <div className="pdf-resize-handle" onMouseDown={(e) => startResize(e, el.id)} /> : null;
+
     if (el.type === "image" || el.type === "signature") {
       return (
-        <div
-          key={el.id}
-          className={`pdf-element pdf-image-element ${isSelected ? "selected" : ""}`}
-          style={style}
-          onMouseDown={(e) => startDrag(e, el.id)}
-          onClick={(e) => {
-            e.stopPropagation();
-            setSelectedId(el.id);
-          }}
-        >
+        <div key={el.id} className={`pdf-element pdf-image-element ${isSelected ? "selected" : ""}`}
+          style={style} onMouseDown={(e) => startDrag(e, el.id)} onClick={select}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={el.dataUrl} alt="" draggable={false} />
-          {isSelected && (
-            <div
-              className="pdf-resize-handle"
-              onMouseDown={(e) => startResize(e, el.id)}
-            />
-          )}
+          {resizeHandle}
         </div>
       );
     }
 
     if (el.type === "whiteout") {
       return (
-        <div
-          key={el.id}
-          className={`pdf-element ${isSelected ? "selected" : ""}`}
-          style={{ ...style, background: "#ffffff" }}
-          onMouseDown={(e) => startDrag(e, el.id)}
-          onClick={(e) => {
-            e.stopPropagation();
-            setSelectedId(el.id);
-          }}
-        >
-          {isSelected && (
-            <div
-              className="pdf-resize-handle"
-              onMouseDown={(e) => startResize(e, el.id)}
-            />
-          )}
+        <div key={el.id} className={`pdf-element ${isSelected ? "selected" : ""}`}
+          style={{ ...style, background: "#fff" }} onMouseDown={(e) => startDrag(e, el.id)} onClick={select}>
+          {resizeHandle}
         </div>
       );
     }
 
     if (el.type === "shape") {
       const sw = el.strokeWidth;
+      const fill = el.fillColor === "transparent" ? "none" : el.fillColor;
       return (
-        <div
-          key={el.id}
-          className={`pdf-element pdf-shape-element ${isSelected ? "selected" : ""}`}
-          style={style}
-          onMouseDown={(e) => startDrag(e, el.id)}
-          onClick={(e) => {
-            e.stopPropagation();
-            setSelectedId(el.id);
-          }}
-        >
-          <svg
-            width="100%"
-            height="100%"
-            viewBox={`0 0 ${el.width} ${el.height}`}
-            style={{ overflow: "visible" }}
-          >
-            {el.shapeKind === "rect" && (
-              <rect
-                x={sw / 2}
-                y={sw / 2}
-                width={el.width - sw}
-                height={el.height - sw}
-                stroke={el.strokeColor}
-                strokeWidth={sw}
-                fill={el.fillColor === "transparent" ? "none" : el.fillColor}
-              />
-            )}
-            {el.shapeKind === "circle" && (
-              <ellipse
-                cx={el.width / 2}
-                cy={el.height / 2}
-                rx={el.width / 2 - sw / 2}
-                ry={el.height / 2 - sw / 2}
-                stroke={el.strokeColor}
-                strokeWidth={sw}
-                fill={el.fillColor === "transparent" ? "none" : el.fillColor}
-              />
-            )}
-            {el.shapeKind === "line" && (
-              <line
-                x1={0}
-                y1={el.height}
-                x2={el.width}
-                y2={0}
-                stroke={el.strokeColor}
-                strokeWidth={sw}
-              />
-            )}
-            {el.shapeKind === "arrow" && (
-              <>
-                <line
-                  x1={0}
-                  y1={el.height}
-                  x2={el.width}
-                  y2={0}
-                  stroke={el.strokeColor}
-                  strokeWidth={sw}
-                />
-                <polygon
-                  points={`${el.width},0 ${el.width - 12},${4} ${el.width - 4},${12}`}
-                  fill={el.strokeColor}
-                />
-              </>
-            )}
+        <div key={el.id} className={`pdf-element pdf-shape-element ${isSelected ? "selected" : ""}`}
+          style={style} onMouseDown={(e) => startDrag(e, el.id)} onClick={select}>
+          <svg width="100%" height="100%" viewBox={`0 0 ${el.width} ${el.height}`} style={{ overflow: "visible" }}>
+            {el.shapeKind === "rect" && <rect x={sw/2} y={sw/2} width={el.width-sw} height={el.height-sw} stroke={el.strokeColor} strokeWidth={sw} fill={fill} />}
+            {el.shapeKind === "circle" && <ellipse cx={el.width/2} cy={el.height/2} rx={el.width/2-sw/2} ry={el.height/2-sw/2} stroke={el.strokeColor} strokeWidth={sw} fill={fill} />}
+            {el.shapeKind === "line" && <line x1={0} y1={el.height} x2={el.width} y2={0} stroke={el.strokeColor} strokeWidth={sw} />}
+            {el.shapeKind === "arrow" && <>
+              <line x1={0} y1={el.height} x2={el.width} y2={0} stroke={el.strokeColor} strokeWidth={sw} />
+              <polygon points={`${el.width},0 ${el.width-12},4 ${el.width-4},12`} fill={el.strokeColor} />
+            </>}
           </svg>
-          {isSelected && (
-            <div
-              className="pdf-resize-handle"
-              onMouseDown={(e) => startResize(e, el.id)}
-            />
-          )}
+          {resizeHandle}
         </div>
       );
     }
-
     return null;
   };
 
@@ -1322,281 +1239,79 @@ export default function PdfEditorPage() {
                 onChange={handleImageUpload}
               />
 
-              <button
-                className={activeTool === "draw" ? "active" : ""}
-                onClick={() => setActiveTool("draw")}
-                title="Freehand Draw"
-              >
-                ✍️ <span className="tb-label">Draw</span>
-              </button>
-
-              <button
-                className={activeTool === "shape" ? "active" : ""}
-                onClick={() => setActiveTool("shape")}
-                title="Shapes"
-              >
-                ⬜ <span className="tb-label">Shape</span>
-              </button>
-
-              <button
-                className={activeTool === "whiteout" ? "active" : ""}
-                onClick={() => setActiveTool("whiteout")}
-                title="Whiteout"
-              >
-                🔲 <span className="tb-label">Whiteout</span>
-              </button>
-
-              <button
-                onClick={openSignModal}
-                className={activeTool === "sign" ? "active" : ""}
-                title="Signature"
-              >
-                ✒️ <span className="tb-label">Sign</span>
-              </button>
-
+              <button className={activeTool === "draw" ? "active" : ""} onClick={() => setActiveTool("draw")} title="Freehand Draw">✍️ <span className="tb-label">Draw</span></button>
+              <button className={activeTool === "shape" ? "active" : ""} onClick={() => setActiveTool("shape")} title="Shapes">⬜ <span className="tb-label">Shape</span></button>
+              <button className={activeTool === "whiteout" ? "active" : ""} onClick={() => setActiveTool("whiteout")} title="Whiteout">🔲 <span className="tb-label">Whiteout</span></button>
+              <button onClick={openSignModal} className={activeTool === "sign" ? "active" : ""} title="Signature">✒️ <span className="tb-label">Sign</span></button>
               <div className="tb-sep" />
-
-              <button
-                onClick={undo}
-                disabled={historyIdx <= 0}
-                title="Undo (Ctrl+Z)"
-              >
-                ↩️
-              </button>
-              <button
-                onClick={redo}
-                disabled={historyIdx >= history.length - 1}
-                title="Redo (Ctrl+Y)"
-              >
-                ↪️
-              </button>
-
-              {selectedId && (
-                <button
-                  onClick={deleteSelected}
-                  title="Delete selected (Del)"
-                  style={{ color: "#ef4444" }}
-                >
-                  🗑️
-                </button>
-              )}
-
+              <button onClick={undo} disabled={historyIdx <= 0} title="Undo (Ctrl+Z)">↩️</button>
+              <button onClick={redo} disabled={historyIdx >= history.length - 1} title="Redo (Ctrl+Y)">↪️</button>
+              {selectedId && <button onClick={deleteSelected} title="Delete selected (Del)" style={{ color: "#ef4444" }}>🗑️</button>}
               <div className="tb-sep" />
-
-              <button
-                onClick={() => {
-                  const idx = ZOOM_LEVELS.indexOf(zoom);
-                  if (idx > 0) setZoom(ZOOM_LEVELS[idx - 1]);
-                }}
-                disabled={zoom <= ZOOM_LEVELS[0]}
-                title="Zoom Out"
-              >
-                🔍−
-              </button>
-              <span
-                style={{
-                  fontSize: 13,
-                  minWidth: 42,
-                  textAlign: "center",
-                  color: "var(--foreground)",
-                }}
-              >
-                {Math.round(zoom * 100)}%
-              </span>
-              <button
-                onClick={() => {
-                  const idx = ZOOM_LEVELS.indexOf(zoom);
-                  if (idx < ZOOM_LEVELS.length - 1)
-                    setZoom(ZOOM_LEVELS[idx + 1]);
-                }}
-                disabled={zoom >= ZOOM_LEVELS[ZOOM_LEVELS.length - 1]}
-                title="Zoom In"
-              >
-                🔍+
-              </button>
-
-              <button
-                onClick={() => setShowSidebar(!showSidebar)}
-                title="Toggle Thumbnails"
-              >
-                📑
-              </button>
-
+              <button onClick={() => { const i = ZOOM_LEVELS.indexOf(zoom); if (i > 0) setZoom(ZOOM_LEVELS[i - 1]); }} disabled={zoom <= ZOOM_LEVELS[0]} title="Zoom Out">🔍−</button>
+              <span style={{ fontSize: 13, minWidth: 42, textAlign: "center", color: "var(--foreground)" }}>{Math.round(zoom * 100)}%</span>
+              <button onClick={() => { const i = ZOOM_LEVELS.indexOf(zoom); if (i < ZOOM_LEVELS.length - 1) setZoom(ZOOM_LEVELS[i + 1]); }} disabled={zoom >= ZOOM_LEVELS[ZOOM_LEVELS.length - 1]} title="Zoom In">🔍+</button>
+              <button onClick={() => setShowSidebar(!showSidebar)} title="Toggle Thumbnails">📑</button>
               <div className="tb-sep" />
-
-              <button
-                className="active"
-                onClick={downloadPdf}
-                disabled={downloading}
-                title="Download Edited PDF"
-              >
-                {downloading ? "⏳ Saving..." : "💾 Download"}
-              </button>
-
-              <button
-                onClick={() => {
-                  setPdfFile(null);
-                  setPdfBytes(null);
-                  setNumPages(0);
-                  setElements([]);
-                  setHistory([[]]);
-                  setHistoryIdx(0);
-                  setSelectedId(null);
-                }}
-                title="Upload Different PDF"
-                style={{ marginLeft: "auto" }}
-              >
-                📂 <span className="tb-label">New File</span>
-              </button>
+              <button className="active" onClick={downloadPdf} disabled={downloading} title="Download Edited PDF">{downloading ? "⏳ Saving..." : "💾 Download"}</button>
+              <button onClick={() => { setPdfFile(null); setPdfBytes(null); setNumPages(0); setElements([]); setHistory([[]]); setHistoryIdx(0); setSelectedId(null); }} title="Upload Different PDF" style={{ marginLeft: "auto" }}>📂 <span className="tb-label">New File</span></button>
             </div>
 
             {/* Tool-specific options */}
             {activeTool === "text" && (
               <div className="pdf-text-options mb-3">
                 <label>Font:</label>
-                <select
-                  value={textFontFamily}
-                  onChange={(e) => setTextFontFamily(e.target.value)}
-                >
-                  <option value="Helvetica">Helvetica</option>
-                  <option value="Times">Times</option>
-                  <option value="Courier">Courier</option>
+                <select value={textFontFamily} onChange={(e) => setTextFontFamily(e.target.value)}>
+                  <option value="Helvetica">Helvetica</option><option value="Times">Times</option><option value="Courier">Courier</option>
                 </select>
                 <label>Size:</label>
-                <input
-                  type="number"
-                  min={8}
-                  max={72}
-                  value={textFontSize}
-                  onChange={(e) => setTextFontSize(Number(e.target.value))}
-                  style={{ width: 55 }}
-                />
-                <input
-                  type="color"
-                  value={textColor}
-                  onChange={(e) => setTextColor(e.target.value)}
-                  title="Text color"
-                />
-                <button
-                  className={textBold ? "active" : ""}
-                  onClick={() => setTextBold(!textBold)}
-                >
-                  B
-                </button>
-                <button
-                  className={textItalic ? "active" : ""}
-                  onClick={() => setTextItalic(!textItalic)}
-                  style={{ fontStyle: "italic" }}
-                >
-                  I
-                </button>
-                <span style={{ color: "var(--muted)", fontSize: 12, marginLeft: 8 }}>
-                  Click on a page to place text
-                </span>
+                <input type="number" min={8} max={72} value={textFontSize} onChange={(e) => setTextFontSize(Number(e.target.value))} style={{ width: 55 }} />
+                <input type="color" value={textColor} onChange={(e) => setTextColor(e.target.value)} title="Text color" />
+                <button className={textBold ? "active" : ""} onClick={() => setTextBold(!textBold)}>B</button>
+                <button className={textItalic ? "active" : ""} onClick={() => setTextItalic(!textItalic)} style={{ fontStyle: "italic" }}>I</button>
+                <span className="pdf-hint">Click on a page to place text</span>
               </div>
             )}
-
             {activeTool === "draw" && (
               <div className="pdf-text-options mb-3">
-                <input
-                  type="color"
-                  value={penColor}
-                  onChange={(e) => setPenColor(e.target.value)}
-                  title="Pen color"
-                />
+                <input type="color" value={penColor} onChange={(e) => setPenColor(e.target.value)} title="Pen color" />
                 <label>Size:</label>
-                <input
-                  type="number"
-                  min={1}
-                  max={10}
-                  value={penSize}
-                  onChange={(e) => setPenSize(Number(e.target.value))}
-                  style={{ width: 50 }}
-                />
-                <button
-                  className={eraserMode ? "active" : ""}
-                  onClick={() => setEraserMode(!eraserMode)}
-                >
-                  Eraser
-                </button>
-                <span style={{ color: "var(--muted)", fontSize: 12, marginLeft: 8 }}>
-                  Draw directly on the page
-                </span>
+                <input type="number" min={1} max={10} value={penSize} onChange={(e) => setPenSize(Number(e.target.value))} style={{ width: 50 }} />
+                <button className={eraserMode ? "active" : ""} onClick={() => setEraserMode(!eraserMode)}>Eraser</button>
+                <span className="pdf-hint">Draw directly on the page</span>
               </div>
             )}
-
             {activeTool === "shape" && (
               <div className="pdf-text-options mb-3">
                 <label>Shape:</label>
-                <select
-                  value={shapeKind}
-                  onChange={(e) => setShapeKind(e.target.value as ShapeKind)}
-                >
-                  <option value="rect">Rectangle</option>
-                  <option value="circle">Circle</option>
-                  <option value="line">Line</option>
-                  <option value="arrow">Arrow</option>
+                <select value={shapeKind} onChange={(e) => setShapeKind(e.target.value as ShapeKind)}>
+                  <option value="rect">Rectangle</option><option value="circle">Circle</option><option value="line">Line</option><option value="arrow">Arrow</option>
                 </select>
                 <label>Stroke:</label>
-                <input
-                  type="color"
-                  value={shapeStroke}
-                  onChange={(e) => setShapeStroke(e.target.value)}
-                />
+                <input type="color" value={shapeStroke} onChange={(e) => setShapeStroke(e.target.value)} />
                 <label>Fill:</label>
-                <select
-                  value={shapeFill}
-                  onChange={(e) => setShapeFill(e.target.value)}
-                >
-                  <option value="transparent">None</option>
-                  <option value="#ff000033">Red</option>
-                  <option value="#0000ff33">Blue</option>
-                  <option value="#00ff0033">Green</option>
-                  <option value="#ffff0033">Yellow</option>
-                  <option value="#ffffff">White</option>
+                <select value={shapeFill} onChange={(e) => setShapeFill(e.target.value)}>
+                  <option value="transparent">None</option><option value="#ff000033">Red</option><option value="#0000ff33">Blue</option>
+                  <option value="#00ff0033">Green</option><option value="#ffff0033">Yellow</option><option value="#ffffff">White</option>
                 </select>
                 <label>Width:</label>
-                <input
-                  type="number"
-                  min={1}
-                  max={10}
-                  value={shapeStrokeWidth}
-                  onChange={(e) => setShapeStrokeWidth(Number(e.target.value))}
-                  style={{ width: 50 }}
-                />
-                <span style={{ color: "var(--muted)", fontSize: 12, marginLeft: 8 }}>
-                  Click and drag on a page
-                </span>
+                <input type="number" min={1} max={10} value={shapeStrokeWidth} onChange={(e) => setShapeStrokeWidth(Number(e.target.value))} style={{ width: 50 }} />
+                <span className="pdf-hint">Click and drag on a page</span>
               </div>
             )}
-
             {activeTool === "whiteout" && (
-              <div className="pdf-text-options mb-3">
-                <span style={{ color: "var(--muted)", fontSize: 13 }}>
-                  Click and drag to draw a white rectangle that covers existing content
-                </span>
-              </div>
+              <div className="pdf-text-options mb-3"><span className="pdf-hint">Click and drag to draw a white rectangle that covers existing content</span></div>
             )}
-
             {activeTool === "image" && pendingImage && (
               <div className="pdf-text-options mb-3">
-                <span style={{ color: "var(--muted)", fontSize: 13 }}>
-                  Click on a page to place the image
-                </span>
-                <button onClick={() => { setPendingImage(null); setActiveTool("select"); }}>
-                  Cancel
-                </button>
+                <span className="pdf-hint">Click on a page to place the image</span>
+                <button onClick={() => { setPendingImage(null); setActiveTool("select"); }}>Cancel</button>
               </div>
             )}
-
             {activeTool === "sign" && pendingSignature && (
               <div className="pdf-text-options mb-3">
-                <span style={{ color: "var(--muted)", fontSize: 13 }}>
-                  Click on a page to place your signature
-                </span>
-                <button onClick={() => { setPendingSignature(null); setActiveTool("select"); }}>
-                  Cancel
-                </button>
+                <span className="pdf-hint">Click on a page to place your signature</span>
+                <button onClick={() => { setPendingSignature(null); setActiveTool("select"); }}>Cancel</button>
               </div>
             )}
 
@@ -1747,83 +1462,16 @@ export default function PdfEditorPage() {
         <div className="ad-placeholder my-8">Advertisement</div>
 
         <div className="tool-card mt-8">
-          <h2 className="text-xl font-bold mb-4">
-            Free Online PDF Editor — Edit PDFs Directly in Your Browser
-          </h2>
-          <div
-            className="prose max-w-none text-sm leading-relaxed"
-            style={{ color: "var(--muted)" }}
-          >
-            <p className="mb-3">
-              {SITE_NAME}&apos;s PDF Editor is a powerful, completely free tool
-              that lets you edit any PDF document directly in your web browser.
-              Whether you need to add text annotations, insert images, draw
-              freehand notes, place your signature, or whiteout sensitive
-              information, this editor handles it all without requiring any
-              software installation, account creation, or file uploads to
-              external servers.
-            </p>
-            <p className="mb-3">
-              <strong>Complete Privacy &amp; Security:</strong> Unlike many
-              online PDF editors that upload your files to cloud servers, our
-              tool processes everything locally in your browser using
-              JavaScript. Your PDF never leaves your computer. This makes it
-              ideal for editing confidential documents, contracts, tax forms,
-              and any files containing sensitive personal information. Once you
-              close the browser tab, all data is gone.
-            </p>
-            <p className="mb-3">
-              <strong>Add Text to Any PDF:</strong> Click anywhere on a page to
-              insert a text box. Choose from Helvetica, Times New Roman, or
-              Courier fonts. Adjust font size from 8px to 72px, pick any color,
-              and toggle bold or italic styling. Text boxes can be repositioned
-              by dragging and resized as needed. Perfect for filling out PDF
-              forms, adding notes, or labeling diagrams.
-            </p>
-            <p className="mb-3">
-              <strong>Insert Images &amp; Signatures:</strong> Upload any JPG
-              or PNG image and place it on your PDF pages. Resize images using
-              corner handles and reposition them by dragging. The signature tool
-              provides a dedicated drawing canvas where you can draw your
-              signature with a mouse or touch screen, then stamp it onto any
-              page — great for digitally signing contracts, agreements, and
-              official documents.
-            </p>
-            <p className="mb-3">
-              <strong>Freehand Drawing &amp; Annotations:</strong> Use the
-              drawing tool to annotate PDF pages with freehand strokes. Choose
-              pen color and size, or switch to eraser mode to fix mistakes. The
-              shapes tool lets you add rectangles, circles, lines, and arrows
-              with customizable stroke color, fill color, and line width.
-            </p>
-            <p className="mb-3">
-              <strong>Whiteout &amp; Redaction:</strong> Need to cover existing
-              text in your PDF? The whiteout tool lets you draw white
-              rectangles over any content to hide it. When you download the
-              edited PDF, the whiteout is baked into the file as a solid white
-              rectangle, effectively covering the original content in the
-              output.
-            </p>
-            <p className="mb-3">
-              <strong>How It Works:</strong> This editor uses{" "}
-              <em>pdfjs-dist</em> (by Mozilla) to render each page of your PDF
-              to an HTML canvas at high resolution. An overlay layer on top of
-              each page allows you to add and position editing elements. When
-              you click Download, <em>pdf-lib</em> loads the original PDF and
-              applies all your additions — text, images, shapes, drawings, and
-              whiteout — calculating the correct coordinates with Y-axis
-              flipping (PDF uses bottom-left origin). The result is a standard
-              PDF file that works in any PDF viewer.
-            </p>
-            <p>
-              <strong>Key Features:</strong> Drag-and-drop PDF upload, page
-              thumbnails sidebar, zoom controls (50% to 150%), undo/redo with
-              keyboard shortcuts (Ctrl+Z / Ctrl+Y), Delete key to remove
-              selected elements, and instant download of the edited PDF. Works
-              on Chrome, Firefox, Edge, and Safari. No watermarks, no file
-              size limits beyond 50 MB, no usage restrictions. Edit as many
-              PDFs as you need, completely free.
-            </p>
+          <h2 className="text-xl font-bold mb-4">Free Online PDF Editor — Edit PDFs Directly in Your Browser</h2>
+          <div className="prose max-w-none text-sm leading-relaxed" style={{ color: "var(--muted)" }}>
+            <p className="mb-3">{SITE_NAME}&apos;s PDF Editor is a powerful, completely free tool that lets you edit any PDF document directly in your web browser. Whether you need to add text annotations, insert images, draw freehand notes, place your signature, or whiteout sensitive information, this editor handles it all without requiring any software installation, account creation, or file uploads to external servers.</p>
+            <p className="mb-3"><strong>Complete Privacy &amp; Security:</strong> Unlike many online PDF editors that upload your files to cloud servers, our tool processes everything locally in your browser using JavaScript. Your PDF never leaves your computer. This makes it ideal for editing confidential documents, contracts, tax forms, and any files containing sensitive personal information. Once you close the browser tab, all data is gone.</p>
+            <p className="mb-3"><strong>Add Text to Any PDF:</strong> Click anywhere on a page to insert a text box. Choose from Helvetica, Times New Roman, or Courier fonts. Adjust font size from 8px to 72px, pick any color, and toggle bold or italic styling. Text boxes can be repositioned by dragging and resized as needed. Perfect for filling out PDF forms, adding notes, or labeling diagrams.</p>
+            <p className="mb-3"><strong>Insert Images &amp; Signatures:</strong> Upload any JPG or PNG image and place it on your PDF pages. Resize images using corner handles and reposition them by dragging. The signature tool provides a dedicated drawing canvas where you can draw your signature with a mouse or touch screen, then stamp it onto any page — great for digitally signing contracts, agreements, and official documents.</p>
+            <p className="mb-3"><strong>Freehand Drawing &amp; Annotations:</strong> Use the drawing tool to annotate PDF pages with freehand strokes. Choose pen color and size, or switch to eraser mode to fix mistakes. The shapes tool lets you add rectangles, circles, lines, and arrows with customizable stroke color, fill color, and line width.</p>
+            <p className="mb-3"><strong>Whiteout &amp; Redaction:</strong> Need to cover existing text in your PDF? The whiteout tool lets you draw white rectangles over any content to hide it. When you download the edited PDF, the whiteout is baked into the file as a solid white rectangle, effectively covering the original content in the output.</p>
+            <p className="mb-3"><strong>How It Works:</strong> This editor uses <em>pdfjs-dist</em> (by Mozilla) to render each page of your PDF to an HTML canvas at high resolution. An overlay layer on top of each page allows you to add and position editing elements. When you click Download, <em>pdf-lib</em> loads the original PDF and applies all your additions — text, images, shapes, drawings, and whiteout — calculating the correct coordinates with Y-axis flipping (PDF uses bottom-left origin). The result is a standard PDF file that works in any PDF viewer.</p>
+            <p><strong>Key Features:</strong> Drag-and-drop PDF upload, page thumbnails sidebar, zoom controls (50% to 150%), undo/redo with keyboard shortcuts (Ctrl+Z / Ctrl+Y), Delete key to remove selected elements, and instant download of the edited PDF. Works on Chrome, Firefox, Edge, and Safari. No watermarks, no file size limits beyond 50 MB, no usage restrictions. Edit as many PDFs as you need, completely free.</p>
           </div>
         </div>
       </div>
