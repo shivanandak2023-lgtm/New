@@ -1077,36 +1077,74 @@ export default function PdfEditorPage() {
         }
       }
 
-      // Handle modified existing text items — use stored PDF coordinates directly
+      // Handle modified existing text: rasterize page, paint over edits, re-embed
       const modifiedTexts = pdfTextItems.filter((t) => t.modified);
       const helveticaFont = fontMap["Helvetica-0-0"];
+
+      // Group modifications by page
+      const modsByPage = new Map<number, typeof modifiedTexts>();
       for (const t of modifiedTexts) {
-        const pageIdx = t.page - 1;
-        if (pageIdx < 0 || pageIdx >= pages.length) continue;
-        const pdfPage = pages[pageIdx];
-        const { width: pageWidth } = pdfPage.getSize();
+        const arr = modsByPage.get(t.page) || [];
+        arr.push(t);
+        modsByPage.set(t.page, arr);
+      }
 
-        const fs = t.pdfFontSize;
+      // For each page with modifications: rasterize original, blank out edits, embed as image
+      if (modsByPage.size > 0) {
+        const pdfjs = await import("pdfjs-dist");
+        const srcPdf = await pdfjs.getDocument({ data: pdfBytes.slice(0) }).promise;
 
-        // Whiteout: extend from text start all the way to right page edge
-        // This guarantees the original text is fully covered regardless of font metrics
-        pdfPage.drawRectangle({
-          x: t.pdfX - 2,
-          y: t.pdfY - fs * 0.4,
-          width: pageWidth - t.pdfX + 10,
-          height: fs * 1.8,
-          color: rgb(1, 1, 1),
-          opacity: 1,
-        });
+        for (const [pageNum, mods] of modsByPage) {
+          const pageIdx = pageNum - 1;
+          if (pageIdx < 0 || pageIdx >= pages.length) continue;
+          const pdfPage = pages[pageIdx];
+          const { width: pdfW, height: pdfH } = pdfPage.getSize();
 
-        // Draw new text at exact same PDF position
-        pdfPage.drawText(t.text, {
-          x: t.pdfX,
-          y: t.pdfY,
-          size: fs,
-          font: helveticaFont,
-          color: rgb(0, 0, 0),
-        });
+          // Render original page to a temp canvas at 2x for quality
+          const srcPage = await srcPdf.getPage(pageNum);
+          const scale = 3; // high quality raster
+          const vp = srcPage.getViewport({ scale });
+          const tempCanvas = document.createElement("canvas");
+          tempCanvas.width = vp.width;
+          tempCanvas.height = vp.height;
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          await srcPage.render({ canvas: tempCanvas, viewport: vp } as any).promise;
+
+          // Paint white rectangles over original text positions
+          const ctx = tempCanvas.getContext("2d")!;
+          ctx.fillStyle = "#ffffff";
+          for (const t of mods) {
+            const sx = (t.pdfX / pdfW) * vp.width;
+            const sy = ((pdfH - t.pdfY - t.pdfFontSize * 1.2) / pdfH) * vp.height;
+            const sw = (Math.max(t.pdfWidth, 200) / pdfW) * vp.width * 1.2;
+            const sh = ((t.pdfFontSize * 1.8) / pdfH) * vp.height;
+            ctx.fillRect(sx - 4, sy - 4, sw + 8, sh + 8);
+          }
+
+          // Convert canvas to PNG and embed as full-page image
+          const pngDataUrl = tempCanvas.toDataURL("image/png");
+          const pngImage = await pdfDoc.embedPng(pngDataUrl);
+
+          // Clear existing page content and draw the rasterized image
+          // We need to draw over the entire page
+          pdfPage.drawImage(pngImage, {
+            x: 0,
+            y: 0,
+            width: pdfW,
+            height: pdfH,
+          });
+
+          // Draw new text on top of the rasterized page
+          for (const t of mods) {
+            pdfPage.drawText(t.text, {
+              x: t.pdfX,
+              y: t.pdfY,
+              size: t.pdfFontSize,
+              font: helveticaFont,
+              color: rgb(0, 0, 0),
+            });
+          }
+        }
       }
 
       const finalBytes = await pdfDoc.save();
