@@ -1088,14 +1088,15 @@ export default function PdfEditorPage() {
 
         const fs = t.pdfFontSize;
 
-        // Whiteout: cover from text start to end of page width (ensures full coverage)
-        const whiteoutWidth = Math.min(t.pdfWidth * 1.5 + 20, pageWidth - t.pdfX + 10);
+        // Whiteout: extend from text start all the way to right page edge
+        // This guarantees the original text is fully covered regardless of font metrics
         pdfPage.drawRectangle({
-          x: t.pdfX - 5,
-          y: t.pdfY - fs * 0.3,
-          width: whiteoutWidth,
-          height: fs * 1.6,
+          x: t.pdfX - 2,
+          y: t.pdfY - fs * 0.4,
+          width: pageWidth - t.pdfX + 10,
+          height: fs * 1.8,
           color: rgb(1, 1, 1),
+          opacity: 1,
         });
 
         // Draw new text at exact same PDF position
