@@ -248,6 +248,12 @@ body {
     display: none;
   }
 
+  /* Reduce top padding on tool pages (gap between breadcrumb and title) */
+  .max-w-4xl.mx-auto.px-4.py-8 {
+    padding-top: 0.75rem;
+    padding-bottom: 1.5rem;
+  }
+
   /* Tighter tool card on mobile */
   .tool-card {
     padding: 1rem;
