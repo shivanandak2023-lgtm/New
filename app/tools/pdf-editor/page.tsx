@@ -1069,6 +1069,7 @@ export default function PdfEditorPage() {
 
       // Handle modified existing text items
       const modifiedTexts = pdfTextItems.filter((t) => t.modified);
+      const helveticaFont = fontMap["Helvetica-0-0"];
       for (const t of modifiedTexts) {
         const pageIdx = t.page - 1;
         if (pageIdx < 0 || pageIdx >= pages.length) continue;
@@ -1079,23 +1080,29 @@ export default function PdfEditorPage() {
         const scaleX = pdfW / dims.w;
         const scaleY = pdfH / dims.h;
 
-        // Whiteout original text position
+        const pdfFontSize = t.fontSize * scaleY;
+        const rectX = t.x * scaleX - 2;
+        const rectH = t.height * scaleY + 8;
+        const rectY = pdfH - (t.y * scaleY) - rectH + 2;
+        // Use original width for whiteout (covers old text fully)
+        const origTextWidth = helveticaFont.widthOfTextAtSize(t.originalText, pdfFontSize);
+        const rectW = Math.max(t.width * scaleX, origTextWidth) + 6;
+
+        // Whiteout original text — large enough to fully cover
         pdfPage.drawRectangle({
-          x: t.x * scaleX - 1,
-          y: pdfH - t.y * scaleY - t.height * scaleY - 2,
-          width: t.width * scaleX + 4,
-          height: t.height * scaleY + 4,
+          x: rectX,
+          y: rectY,
+          width: rectW,
+          height: rectH,
           color: rgb(1, 1, 1),
         });
 
-        // Draw new text
-        const font = fontMap["Helvetica-0-0"];
-        const pdfFontSize = t.fontSize * scaleY;
+        // Draw new text at same position
         pdfPage.drawText(t.text, {
           x: t.x * scaleX,
-          y: pdfH - t.y * scaleY - pdfFontSize,
+          y: rectY + 3,
           size: pdfFontSize,
-          font,
+          font: helveticaFont,
           color: rgb(0, 0, 0),
         });
       }
