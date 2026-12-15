@@ -1084,17 +1084,17 @@ export default function PdfEditorPage() {
         const pageIdx = t.page - 1;
         if (pageIdx < 0 || pageIdx >= pages.length) continue;
         const pdfPage = pages[pageIdx];
+        const { width: pageWidth } = pdfPage.getSize();
 
-        // Use original PDF coordinates (no conversion needed)
         const fs = t.pdfFontSize;
-        const padding = 4;
 
-        // Whiteout: cover original text at exact PDF position
+        // Whiteout: cover from text start to end of page width (ensures full coverage)
+        const whiteoutWidth = Math.min(t.pdfWidth * 1.5 + 20, pageWidth - t.pdfX + 10);
         pdfPage.drawRectangle({
-          x: t.pdfX - padding,
-          y: t.pdfY - padding,
-          width: t.pdfWidth + padding * 2,
-          height: fs + padding * 2,
+          x: t.pdfX - 5,
+          y: t.pdfY - fs * 0.3,
+          width: whiteoutWidth,
+          height: fs * 1.6,
           color: rgb(1, 1, 1),
         });
 
