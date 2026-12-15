@@ -26,7 +26,7 @@ export default function ToolsLayout({ children }: { children: React.ReactNode })
 
   return (
     <>
-      <div className="max-w-4xl mx-auto px-4 pt-4">
+      <div className="max-w-4xl mx-auto px-4 pt-3 sm:pt-4">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
