@@ -1107,6 +1107,10 @@ export default function PdfEditorPage() {
           const tempCanvas = document.createElement("canvas");
           tempCanvas.width = vp.width;
           tempCanvas.height = vp.height;
+          // Fill with solid white first (canvas is transparent by default)
+          const preCtx = tempCanvas.getContext("2d")!;
+          preCtx.fillStyle = "#ffffff";
+          preCtx.fillRect(0, 0, vp.width, vp.height);
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           await srcPage.render({ canvas: tempCanvas, viewport: vp } as any).promise;
 
