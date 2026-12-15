@@ -858,52 +858,21 @@ export default function PdfEditorPage() {
       const pdfDoc = await PDFDocument.load(pdfBytes.slice(0));
       const pages = pdfDoc.getPages();
 
-      // Embed fonts
-      const helvetica = await pdfDoc.embedFont(StandardFonts.Helvetica);
-      const helveticaBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-      const helveticaOblique = await pdfDoc.embedFont(
-        StandardFonts.HelveticaOblique
-      );
-      const helveticaBoldOblique = await pdfDoc.embedFont(
-        StandardFonts.HelveticaBoldOblique
-      );
-      const timesRoman = await pdfDoc.embedFont(StandardFonts.TimesRoman);
-      const timesRomanBold = await pdfDoc.embedFont(
-        StandardFonts.TimesRomanBold
-      );
-      const timesRomanItalic = await pdfDoc.embedFont(
-        StandardFonts.TimesRomanItalic
-      );
-      const timesRomanBoldItalic = await pdfDoc.embedFont(
-        StandardFonts.TimesRomanBoldItalic
-      );
-      const courier = await pdfDoc.embedFont(StandardFonts.Courier);
-      const courierBold = await pdfDoc.embedFont(StandardFonts.CourierBold);
-      const courierOblique = await pdfDoc.embedFont(
-        StandardFonts.CourierOblique
-      );
-      const courierBoldOblique = await pdfDoc.embedFont(
-        StandardFonts.CourierBoldOblique
-      );
-
-      const getFont = (family: string, bold: boolean, italic: boolean) => {
-        if (family === "Courier") {
-          if (bold && italic) return courierBoldOblique;
-          if (bold) return courierBold;
-          if (italic) return courierOblique;
-          return courier;
-        }
-        if (family === "Times") {
-          if (bold && italic) return timesRomanBoldItalic;
-          if (bold) return timesRomanBold;
-          if (italic) return timesRomanItalic;
-          return timesRoman;
-        }
-        // Helvetica default
-        if (bold && italic) return helveticaBoldOblique;
-        if (bold) return helveticaBold;
-        if (italic) return helveticaOblique;
-        return helvetica;
+      // Embed fonts — build a lookup map for family+bold+italic combos
+      const fontMap: Record<string, Awaited<ReturnType<typeof pdfDoc.embedFont>>> = {};
+      const S = StandardFonts;
+      const fontDefs: [string, typeof S.Helvetica][] = [
+        ["Helvetica-0-0", S.Helvetica], ["Helvetica-1-0", S.HelveticaBold],
+        ["Helvetica-0-1", S.HelveticaOblique], ["Helvetica-1-1", S.HelveticaBoldOblique],
+        ["Times-0-0", S.TimesRoman], ["Times-1-0", S.TimesRomanBold],
+        ["Times-0-1", S.TimesRomanItalic], ["Times-1-1", S.TimesRomanBoldItalic],
+        ["Courier-0-0", S.Courier], ["Courier-1-0", S.CourierBold],
+        ["Courier-0-1", S.CourierOblique], ["Courier-1-1", S.CourierBoldOblique],
+      ];
+      for (const [key, sf] of fontDefs) fontMap[key] = await pdfDoc.embedFont(sf);
+      const getFont = (fam: string, b: boolean, i: boolean) => {
+        const f = ["Helvetica", "Times", "Courier"].includes(fam) ? fam : "Helvetica";
+        return fontMap[`${f}-${b ? 1 : 0}-${i ? 1 : 0}`];
       };
 
       const hexToRgb = (hex: string) => {
@@ -1050,7 +1019,7 @@ export default function PdfEditorPage() {
       }
 
       const finalBytes = await pdfDoc.save();
-      const blob = new Blob([finalBytes], { type: "application/pdf" });
+      const blob = new Blob([finalBytes.buffer as ArrayBuffer], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1766,45 +1735,9 @@ export default function PdfEditorPage() {
                 />
               </div>
               <div className="pdf-modal-actions">
-                <button
-                  className="btn-primary"
-                  style={{
-                    background: "transparent",
-                    color: "var(--foreground)",
-                    border: "1px solid var(--card-border)",
-                    padding: "8px 16px",
-                    borderRadius: 8,
-                    cursor: "pointer",
-                  }}
-                  onClick={clearSignature}
-                >
-                  Clear
-                </button>
-                <button
-                  className="btn-primary"
-                  style={{
-                    background: "transparent",
-                    color: "var(--foreground)",
-                    border: "1px solid var(--card-border)",
-                    padding: "8px 16px",
-                    borderRadius: 8,
-                    cursor: "pointer",
-                  }}
-                  onClick={() => setShowSignModal(false)}
-                >
-                  Cancel
-                </button>
-                <button
-                  className="btn-primary"
-                  style={{
-                    padding: "8px 20px",
-                    borderRadius: 8,
-                    cursor: "pointer",
-                  }}
-                  onClick={applySignature}
-                >
-                  Apply Signature
-                </button>
+                <button className="pdf-modal-btn" onClick={clearSignature}>Clear</button>
+                <button className="pdf-modal-btn" onClick={() => setShowSignModal(false)}>Cancel</button>
+                <button className="btn-primary pdf-modal-apply" onClick={applySignature}>Apply Signature</button>
               </div>
             </div>
           </div>
