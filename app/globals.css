@@ -63,13 +63,17 @@ input[type="number"] {
   -moz-appearance: textfield;
 }
 
+/* ===== Base Components ===== */
 .tool-card {
   background: var(--card);
   border: 1px solid var(--card-border);
   border-radius: 12px;
-  padding: 1.5rem;
+  padding: 1.25rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   transition: box-shadow 0.2s, transform 0.2s;
+}
+@media (min-width: 640px) {
+  .tool-card { padding: 1.5rem; }
 }
 
 .tool-card:hover {
@@ -77,22 +81,32 @@ input[type="number"] {
   transform: translateY(-2px);
 }
 
+/* Disable hover lift on mobile (causes sticky hover on touch) */
+@media (hover: none) {
+  .tool-card:hover {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    transform: none;
+  }
+}
+
 .btn-primary {
   background: var(--primary);
   color: #fff;
-  padding: 0.625rem 1.25rem;
-  border-radius: 8px;
-  font-weight: 500;
-  transition: background 0.15s;
+  padding: 0.75rem 1.25rem;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: background 0.15s, transform 0.1s;
   cursor: pointer;
   border: none;
   font-size: 0.9375rem;
+  -webkit-tap-highlight-color: transparent;
 }
-
 .btn-primary:hover {
   background: var(--primary-hover);
 }
-
+.btn-primary:active {
+  transform: scale(0.97);
+}
 .btn-primary:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -101,28 +115,35 @@ input[type="number"] {
 .btn-secondary {
   background: var(--muted-bg);
   color: var(--foreground);
-  padding: 0.625rem 1.25rem;
-  border-radius: 8px;
-  font-weight: 500;
-  transition: background 0.15s;
+  padding: 0.75rem 1.25rem;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: background 0.15s, transform 0.1s;
   cursor: pointer;
   border: 1px solid var(--card-border);
   font-size: 0.9375rem;
+  -webkit-tap-highlight-color: transparent;
 }
-
 .btn-secondary:hover {
   background: var(--card-border);
+}
+.btn-secondary:active {
+  transform: scale(0.97);
 }
 
 .input-field {
   width: 100%;
-  padding: 0.625rem 0.875rem;
+  padding: 0.75rem 0.875rem;
   border: 1px solid var(--card-border);
-  border-radius: 8px;
-  font-size: 0.9375rem;
+  border-radius: 10px;
+  font-size: 1rem;
   transition: border-color 0.15s, box-shadow 0.15s;
   background: var(--card);
   color: var(--foreground);
+  -webkit-appearance: none;
+}
+@media (min-width: 640px) {
+  .input-field { font-size: 0.9375rem; }
 }
 
 .input-field:focus {
@@ -135,11 +156,75 @@ input[type="number"] {
   background: var(--primary-light);
   border: 1px solid var(--card-border);
   border-radius: 10px;
-  padding: 1.25rem;
+  padding: 1rem;
+}
+@media (min-width: 640px) {
+  .result-card { padding: 1.25rem; }
 }
 
 .ad-placeholder {
   display: none;
+}
+
+/* ===== Mobile Improvements ===== */
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Prevent horizontal overflow on mobile */
+body {
+  overflow-x: hidden;
+}
+
+/* Make tables scrollable on mobile */
+.tool-card table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  white-space: nowrap;
+}
+@media (min-width: 768px) {
+  .tool-card table {
+    display: table;
+    white-space: normal;
+  }
+}
+
+/* Better touch targets on mobile */
+@media (max-width: 639px) {
+  .btn-primary, .btn-secondary {
+    padding: 0.875rem 1.25rem;
+    font-size: 1rem;
+    width: 100%;
+    text-align: center;
+  }
+
+  select.input-field {
+    padding: 0.875rem 0.875rem;
+  }
+
+  /* Stack result cards better on small screens */
+  .result-card {
+    padding: 0.875rem;
+  }
+
+  /* Larger tap targets for details/summary */
+  details.tool-card summary {
+    padding: 0.25rem 0;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}
+
+/* Safe area padding for notched phones */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  footer {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }
 
 .seo-content h2 {

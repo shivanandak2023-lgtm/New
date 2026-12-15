@@ -17,13 +17,13 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="bg-gradient-to-b from-[var(--primary-light)] to-[var(--background)] py-16 md:py-24">
+      <section className="bg-gradient-to-b from-[var(--primary-light)] to-[var(--background)] py-10 sm:py-16 md:py-24">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <h1 className="text-3xl md:text-5xl font-extrabold text-[var(--foreground)] mb-4 leading-tight">
+          <h1 className="text-2xl sm:text-3xl md:text-5xl font-extrabold text-[var(--foreground)] mb-3 sm:mb-4 leading-tight">
             Free Online Calculators &amp; Tools
           </h1>
-          <p className="text-lg text-[var(--muted)] mb-8 max-w-2xl mx-auto">
-            EMI Calculator, GST Calculator, QR Code Generator, Image Compressor, and 110+ free tools. No signup needed.
+          <p className="text-base sm:text-lg text-[var(--muted)] mb-6 sm:mb-8 max-w-2xl mx-auto">
+            {TOOLS.length}+ free tools for finance, health, math, and more. No signup needed.
           </p>
           <div className="max-w-xl mx-auto relative">
             <svg
@@ -45,7 +45,7 @@ export default function HomePage() {
               placeholder="Search tools... (e.g., EMI, GST, QR Code)"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-xl border-2 border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] px-4 py-4 pl-14 text-base shadow-md outline-none focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--primary)]/10 transition-all placeholder:text-[var(--muted)]"
+              className="w-full rounded-xl border-2 border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] px-4 py-3.5 sm:py-4 pl-12 sm:pl-14 text-base shadow-md outline-none focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--primary)]/10 transition-all placeholder:text-[var(--muted)]"
               aria-label="Search tools"
             />
           </div>
@@ -58,13 +58,13 @@ export default function HomePage() {
 
       {!search.trim() && (
         <section className="max-w-6xl mx-auto px-4 pb-8">
-          <h2 className="text-xl font-bold mb-4">Categories</h2>
-          <div className="flex flex-wrap gap-3">
+          <h2 className="text-lg sm:text-xl font-bold mb-3 sm:mb-4">Categories</h2>
+          <div className="flex flex-wrap gap-2 sm:gap-3">
             {CATEGORIES.map((cat) => (
               <a
                 key={cat.slug}
                 href={`#${cat.slug}`}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-medium transition-all hover:shadow ${cat.color}`}
+                className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border text-xs sm:text-sm font-medium transition-all hover:shadow active:scale-95 ${cat.color}`}
               >
                 <span>{cat.icon}</span>
                 {cat.name}
@@ -80,7 +80,7 @@ export default function HomePage() {
             <h2 className="text-xl font-bold mb-4">
               {filteredTools.length} result{filteredTools.length !== 1 ? "s" : ""} for &ldquo;{search}&rdquo;
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
               {filteredTools.map((tool) => (
                 <ToolCard key={tool.slug} tool={tool} />
               ))}
@@ -100,7 +100,7 @@ export default function HomePage() {
                 <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
                   <span>{cat.icon}</span> {cat.name}
                 </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
                   {catTools.map((tool) => (
                     <ToolCard key={tool.slug} tool={tool} />
                   ))}
@@ -203,12 +203,16 @@ export default function HomePage() {
 
 function ToolCard({ tool }: { tool: (typeof TOOLS)[number] }) {
   return (
-    <a href={`/tools/${tool.slug}`} className="tool-card flex flex-col gap-2 no-underline text-inherit">
-      <div className="flex items-center gap-3">
-        <span className="text-2xl">{tool.icon}</span>
-        <h3 className="font-semibold text-base">{tool.name}</h3>
+    <a
+      href={`/tools/${tool.slug}`}
+      className="tool-card flex flex-col gap-1.5 sm:gap-2 no-underline text-inherit active:scale-[0.98] transition-transform"
+      style={{ WebkitTapHighlightColor: "transparent" }}
+    >
+      <div className="flex items-center gap-2.5 sm:gap-3">
+        <span className="text-xl sm:text-2xl shrink-0">{tool.icon}</span>
+        <h3 className="font-semibold text-sm sm:text-base leading-snug">{tool.name}</h3>
       </div>
-      <p className="text-sm text-[var(--muted)] leading-relaxed">{tool.description}</p>
+      <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed line-clamp-2">{tool.description}</p>
     </a>
   );
 }

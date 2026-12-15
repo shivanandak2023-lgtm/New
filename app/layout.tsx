@@ -66,9 +66,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col">
         <GoogleAnalytics />
         <ThemeProvider>
-        <header className="bg-[var(--card)] border-b border-[var(--card-border)] sticky top-0 z-50">
-          <nav className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-            <a href="/" className="text-xl font-bold text-[var(--primary)] flex items-center gap-2">
+        <header className="bg-[var(--card)]/95 backdrop-blur-md border-b border-[var(--card-border)] sticky top-0 z-50">
+          <nav className="max-w-6xl mx-auto px-4 h-14 sm:h-16 flex items-center justify-between">
+            <a href="/" className="text-lg sm:text-xl font-bold text-[var(--primary)] flex items-center gap-2 shrink-0">
               <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <rect width="28" height="28" rx="6" fill="#2563eb" />
                 <text x="14" y="20" textAnchor="middle" fill="white" fontSize="16" fontWeight="bold" fontFamily="Inter, sans-serif">C</text>
@@ -92,27 +92,27 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <ThemeToggle />
             </div>
 
-            <div className="flex items-center gap-2 md:hidden">
+            <div className="flex items-center gap-1 md:hidden">
               <ThemeToggle />
               <details className="relative">
-                <summary className="list-none cursor-pointer p-2">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <summary className="list-none cursor-pointer p-2.5 rounded-lg active:bg-[var(--muted-bg)] transition-colors" style={{ WebkitTapHighlightColor: "transparent" }}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                     <line x1="3" y1="6" x2="21" y2="6" />
                     <line x1="3" y1="12" x2="21" y2="12" />
                     <line x1="3" y1="18" x2="21" y2="18" />
                   </svg>
                 </summary>
-                <div className="absolute right-0 top-full mt-2 w-48 bg-[var(--card)] rounded-lg shadow-lg border border-[var(--card-border)] py-2 z-50">
-                  <a href="/" className="block px-4 py-2 text-sm hover:bg-[var(--muted-bg)]">
+                <div className="absolute right-0 top-full mt-2 w-52 bg-[var(--card)] rounded-xl shadow-xl border border-[var(--card-border)] py-2 z-50">
+                  <a href="/" className="flex items-center gap-3 px-4 py-3 text-sm font-medium hover:bg-[var(--muted-bg)] active:bg-[var(--muted-bg)] transition-colors">
                     Home
                   </a>
-                  <a href="/blog" className="block px-4 py-2 text-sm hover:bg-[var(--muted-bg)]">
+                  <a href="/blog" className="flex items-center gap-3 px-4 py-3 text-sm font-medium hover:bg-[var(--muted-bg)] active:bg-[var(--muted-bg)] transition-colors">
                     Blog
                   </a>
-                  <a href="/about" className="block px-4 py-2 text-sm hover:bg-[var(--muted-bg)]">
+                  <a href="/about" className="flex items-center gap-3 px-4 py-3 text-sm font-medium hover:bg-[var(--muted-bg)] active:bg-[var(--muted-bg)] transition-colors">
                     About
                   </a>
-                  <a href="/privacy-policy" className="block px-4 py-2 text-sm hover:bg-[var(--muted-bg)]">
+                  <a href="/privacy-policy" className="flex items-center gap-3 px-4 py-3 text-sm font-medium hover:bg-[var(--muted-bg)] active:bg-[var(--muted-bg)] transition-colors">
                     Privacy Policy
                   </a>
                 </div>
