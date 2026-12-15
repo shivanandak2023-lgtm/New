@@ -279,6 +279,22 @@
   justify-content: flex-end;
 }
 
+.pdf-modal-btn {
+  background: transparent;
+  color: var(--foreground, #1a1a1a);
+  border: 1px solid var(--card-border, #e5e7eb);
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.pdf-modal-apply {
+  padding: 8px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
 /* ===== Page info bar ===== */
 .pdf-page-info {
   text-align: center;
@@ -358,6 +374,12 @@
   border-color: var(--primary, #2563eb);
 }
 
+.pdf-hint {
+  color: var(--muted, #6b7280);
+  font-size: 12px;
+  margin-left: 8px;
+}
+
 /* ===== Loading spinner ===== */
 .pdf-loading {
   display: flex;
@@ -418,4 +440,33 @@
     border-radius: 12px;
     padding: 8px;
   }
+}
+
+
+/* ===== Editable Text Layer ===== */
+.pdf-text-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.pdf-existing-text {
+  cursor: text;
+  transition: background 0.15s, outline 0.15s;
+  border-radius: 2px;
+}
+.pdf-existing-text:hover {
+  background: rgba(37, 99, 235, 0.08) !important;
+  outline: 1px dashed rgba(37, 99, 235, 0.3);
+}
+.pdf-existing-text.editing {
+  background: #fff9c4 !important;
+  outline: 2px solid #2563eb !important;
+  color: #000 !important;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.pdf-existing-text.modified {
+  background: rgba(37, 99, 235, 0.06) !important;
+  outline: 1px solid rgba(37, 99, 235, 0.2);
+  color: #000 !important;
 }

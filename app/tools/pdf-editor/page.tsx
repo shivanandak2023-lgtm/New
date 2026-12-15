@@ -102,6 +102,23 @@ export default function PdfEditorPage() {
   const [error, setError] = useState("");
   const [renderScale] = useState(2); // retina
 
+  /* ----- Existing text layer state ----- */
+  interface PdfTextItem {
+    id: string;
+    page: number;
+    text: string;
+    originalText: string;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    fontSize: number;
+    fontFamily: string;
+    modified: boolean;
+  }
+  const [pdfTextItems, setPdfTextItems] = useState<PdfTextItem[]>([]);
+  const [editingTextId, setEditingTextId] = useState<string | null>(null);
+
   /* ----- Tool state ----- */
   const [activeTool, setActiveTool] = useState<ToolMode>("select");
   const [elements, setElements] = useState<EditorElement[]>([]);
@@ -224,6 +241,7 @@ export default function PdfEditorPage() {
 
         const pdf = await pdfjs.getDocument({ data: data.slice(0) }).promise;
         setNumPages(pdf.numPages);
+        const extractedItems: PdfTextItem[] = [];
 
         for (let i = 1; i <= pdf.numPages; i++) {
           const page = await pdf.getPage(i);
@@ -244,7 +262,36 @@ export default function PdfEditorPage() {
           // pdfjs-dist v6 render API
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           await page.render({ canvas, viewport } as any).promise;
+
+          // Extract text content for editable text layer
+          const textContent = await page.getTextContent();
+          const pageViewport = page.getViewport({ scale: 1 }); // unscaled for position mapping
+          for (const item of textContent.items) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const ti = item as any;
+            if (!ti.str || ti.str.trim() === "") continue;
+            const tx = ti.transform;
+            if (!tx) continue;
+            // transform: [scaleX, skewY, skewX, scaleY, translateX, translateY]
+            const fontSize = Math.abs(tx[3]) || 12;
+            const x = tx[4] / pageViewport.width * (viewport.width / renderScale);
+            const y = (pageViewport.height - tx[5] - fontSize) / pageViewport.height * (viewport.height / renderScale);
+            const width = (ti.width || 100) / pageViewport.width * (viewport.width / renderScale);
+            const height = fontSize / pageViewport.height * (viewport.height / renderScale) * 1.3;
+            extractedItems.push({
+              id: `pdftext-${i}-${extractedItems.length}`,
+              page: i,
+              text: ti.str,
+              originalText: ti.str,
+              x, y, width: Math.max(width, 20), height: Math.max(height, 12),
+              fontSize: fontSize * (viewport.width / renderScale) / pageViewport.width,
+              fontFamily: ti.fontName?.includes("Bold") ? "Helvetica" : "Helvetica",
+              modified: false,
+            });
+          }
         }
+
+        setPdfTextItems(extractedItems);
 
         // Render thumbnails
         for (let i = 1; i <= pdf.numPages; i++) {
@@ -1017,6 +1064,39 @@ export default function PdfEditorPage() {
         }
       }
 
+      // Handle modified existing text items
+      const modifiedTexts = pdfTextItems.filter((t) => t.modified);
+      for (const t of modifiedTexts) {
+        const pageIdx = t.page - 1;
+        if (pageIdx < 0 || pageIdx >= pages.length) continue;
+        const pdfPage = pages[pageIdx];
+        const { width: pdfW, height: pdfH } = pdfPage.getSize();
+        const dims = pageDims.current.get(t.page);
+        if (!dims) continue;
+        const scaleX = pdfW / dims.w;
+        const scaleY = pdfH / dims.h;
+
+        // Whiteout original text position
+        pdfPage.drawRectangle({
+          x: t.x * scaleX - 1,
+          y: pdfH - t.y * scaleY - t.height * scaleY - 2,
+          width: t.width * scaleX + 4,
+          height: t.height * scaleY + 4,
+          color: rgb(1, 1, 1),
+        });
+
+        // Draw new text
+        const font = fontMap["Helvetica-0-0"];
+        const pdfFontSize = t.fontSize * scaleY;
+        pdfPage.drawText(t.text, {
+          x: t.x * scaleX,
+          y: pdfH - t.y * scaleY - pdfFontSize,
+          size: pdfFontSize,
+          font,
+          color: rgb(0, 0, 0),
+        });
+      }
+
       const finalBytes = await pdfDoc.save();
       const blob = new Blob([new Uint8Array(finalBytes)], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
@@ -1407,6 +1487,63 @@ export default function PdfEditorPage() {
                               }}
                             />
                           )}
+
+                          {/* Existing PDF text layer (editable) */}
+                          <div className="pdf-text-layer" style={{ position: "absolute", inset: 0, zIndex: 2, pointerEvents: activeTool === "select" ? "auto" : "none" }}>
+                            {pdfTextItems
+                              .filter((t) => t.page === pageNum)
+                              .map((t) => (
+                                <div
+                                  key={t.id}
+                                  contentEditable={editingTextId === t.id}
+                                  suppressContentEditableWarning
+                                  className={`pdf-existing-text ${t.modified ? "modified" : ""} ${editingTextId === t.id ? "editing" : ""}`}
+                                  style={{
+                                    position: "absolute",
+                                    left: t.x * zoom,
+                                    top: t.y * zoom,
+                                    minWidth: t.width * zoom,
+                                    minHeight: t.height * zoom,
+                                    fontSize: t.fontSize * zoom,
+                                    fontFamily: "Helvetica, Arial, sans-serif",
+                                    lineHeight: 1.2,
+                                    color: editingTextId === t.id ? "#000" : "transparent",
+                                    background: editingTextId === t.id ? "#fff9c4" : "transparent",
+                                    cursor: "text",
+                                    outline: editingTextId === t.id ? "2px solid #2563eb" : "none",
+                                    borderRadius: 2,
+                                    padding: "0 1px",
+                                    whiteSpace: "pre",
+                                    zIndex: editingTextId === t.id ? 100 : 3,
+                                  }}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setEditingTextId(t.id);
+                                    setSelectedId(null);
+                                  }}
+                                  onBlur={(e) => {
+                                    const newText = e.currentTarget.textContent || "";
+                                    if (newText !== t.originalText) {
+                                      setPdfTextItems((prev) =>
+                                        prev.map((item) =>
+                                          item.id === t.id
+                                            ? { ...item, text: newText, modified: true }
+                                            : item
+                                        )
+                                      );
+                                    }
+                                    setEditingTextId(null);
+                                  }}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Escape") {
+                                      e.currentTarget.blur();
+                                    }
+                                  }}
+                                >
+                                  {t.text}
+                                </div>
+                              ))}
+                          </div>
 
                           {/* Element overlay */}
                           <div
