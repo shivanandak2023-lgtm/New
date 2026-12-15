@@ -59,15 +59,16 @@ export default function HomePage() {
       {!search.trim() && (
         <section className="max-w-6xl mx-auto px-4 pb-8">
           <h2 className="text-lg sm:text-xl font-bold mb-3 sm:mb-4">Categories</h2>
-          <div className="flex flex-wrap gap-2 sm:gap-3">
+          <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-2 sm:gap-3">
             {CATEGORIES.map((cat) => (
               <a
                 key={cat.slug}
                 href={`#${cat.slug}`}
-                className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border text-xs sm:text-sm font-medium transition-all hover:shadow active:scale-95 ${cat.color}`}
+                className={`flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5 px-2 sm:px-4 py-2 sm:py-2 rounded-xl sm:rounded-full border text-[11px] sm:text-sm font-medium transition-all hover:shadow active:scale-95 text-center sm:text-left ${cat.color}`}
+                style={{ WebkitTapHighlightColor: "transparent" }}
               >
-                <span>{cat.icon}</span>
-                {cat.name}
+                <span className="text-sm sm:text-base">{cat.icon}</span>
+                <span className="leading-tight">{cat.name}</span>
               </a>
             ))}
           </div>
