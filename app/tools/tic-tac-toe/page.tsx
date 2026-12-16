@@ -189,34 +189,35 @@ export default function TicTacToePage() {
     if (!isAiTurn || aiThinking) return;
 
     setAiThinking(true);
+    const currentBoard = [...board];
+    const currentIsXTurn = isXTurn;
     aiTimeoutRef.current = setTimeout(() => {
-      setBoard((prev) => {
-        const boardCopy = [...prev];
-        const move = getAIMove(boardCopy, difficulty, aiMark, playerMark);
-        if (move === -1) return prev;
-        boardCopy[move] = isXTurn ? "X" : "O";
-        setLastPlaced(move);
+      const move = getAIMove(currentBoard, difficulty, aiMark, playerMark);
+      if (move === -1) { setAiThinking(false); return; }
+      const newBoard = [...currentBoard];
+      newBoard[move] = currentIsXTurn ? "X" : "O";
+      setBoard(newBoard);
+      setLastPlaced(move);
 
-        const { winner: w, line } = checkWinner(boardCopy);
-        if (w) {
-          setWinner(w);
-          setWinLine(line);
-          setScores((s) => ({ ...s, p2: s.p2 + 1 }));
-        } else if (isBoardFull(boardCopy)) {
-          setIsDraw(true);
-          setScores((s) => ({ ...s, draws: s.draws + 1 }));
-        }
+      const { winner: w, line } = checkWinner(newBoard);
+      if (w) {
+        setWinner(w);
+        setWinLine(line);
+        setScores((s) => ({ ...s, p2: s.p2 + 1 }));
+      } else if (isBoardFull(newBoard)) {
+        setIsDraw(true);
+        setScores((s) => ({ ...s, draws: s.draws + 1 }));
+      }
 
-        setIsXTurn((t) => !t);
-        return boardCopy;
-      });
+      setIsXTurn((t) => !t);
       setAiThinking(false);
     }, 350);
 
     return () => {
       if (aiTimeoutRef.current) clearTimeout(aiTimeoutRef.current);
     };
-  }, [isAiTurn, aiThinking, difficulty, aiMark, playerMark, isXTurn]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAiTurn, aiThinking]);
 
   const handleCellClick = useCallback(
     (index: number) => {
