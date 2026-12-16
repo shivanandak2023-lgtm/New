@@ -114,7 +114,7 @@ export default function ProtectPdfPage() {
       // Note: pdf-lib doesn't support full encryption
       // We use ViewerPreferences to discourage editing and add metadata
       pdfDoc.setTitle(file?.name || "Protected Document");
-      pdfDoc.setAuthor("Protected by CalcTools");
+      pdfDoc.setAuthor(`Protected by ${SITE_NAME}`);
       pdfDoc.setSubject("Password: " + password);
       pdfDoc.setKeywords(["protected"]);
 

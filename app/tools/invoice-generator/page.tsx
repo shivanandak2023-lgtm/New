@@ -2,8 +2,6 @@
 
 import { useState, useRef, useEffect } from "react";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
-import CurrencySelector from "@/components/CurrencySelector";
-import { type Currency, getCurrencyFromStorage, formatCurrency } from "@/lib/currency";
 
 const META = {
   title: "Free Invoice Generator - Create & Download PDF Invoices",
@@ -27,7 +25,6 @@ function makeItem(): InvoiceItem {
 }
 
 export default function InvoiceGeneratorPage() {
-  const [displayCurrency, setDisplayCurrency] = useState<Currency>(getCurrencyFromStorage);
   const [businessName, setBusinessName] = useState("");
   const [businessAddress, setBusinessAddress] = useState("");
   const [clientName, setClientName] = useState("");
@@ -38,7 +35,6 @@ export default function InvoiceGeneratorPage() {
 
   useEffect(() => {
     setInvoiceDate(new Date().toISOString().split("T")[0]);
-    setDisplayCurrency(getCurrencyFromStorage());
   }, []);
   const [items, setItems] = useState<InvoiceItem[]>([makeItem()]);
   const [taxRate, setTaxRate] = useState("0");
