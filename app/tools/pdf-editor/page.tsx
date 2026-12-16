@@ -1567,20 +1567,19 @@ export default function PdfEditorPage() {
                                         const ctx = canvas.getContext("2d");
                                         if (ctx) {
                                           const s = renderScale;
-                                          // White rectangle — exact font height only
+                                          // White rectangle — exact font size, no bleed
                                           ctx.fillStyle = "#ffffff";
-                                          const rh = t.fontSize * 1.15; // exact line height
                                           ctx.fillRect(
                                             (t.x - 1) * s,
-                                            t.y * s,
+                                            (t.y + 1) * s,
                                             (t.width + 20) * s,
-                                            rh * s
+                                            (t.fontSize) * s
                                           );
                                           // Draw new text on canvas
                                           ctx.fillStyle = "#000000";
                                           ctx.font = `${t.fontSize * s}px Helvetica, Arial, sans-serif`;
                                           ctx.textBaseline = "top";
-                                          ctx.fillText(newText, t.x * s, t.y * s);
+                                          ctx.fillText(newText, t.x * s, (t.y + 1) * s);
                                         }
                                       }
                                     }
