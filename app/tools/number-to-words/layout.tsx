@@ -3,7 +3,7 @@ import { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Number to Words - Free Online | CalcTools",
   description: "Convert numbers to English words with Indian numbering and currency support",
-  alternates: { canonical: "https://new-three-omega-54.vercel.app/tools/number-to-words" },
+  alternates: { canonical: "https://icalctools.com/tools/number-to-words" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
