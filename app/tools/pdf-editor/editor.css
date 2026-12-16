@@ -481,3 +481,133 @@
   outline: 1px solid rgba(37, 99, 235, 0.2);
   color: #000 !important;
 }
+
+/* ===== Dark Mode ===== */
+.dark .pdf-toolbar {
+  background: var(--card, #1e293b);
+  border-color: var(--card-border, #334155);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.dark .pdf-toolbar button {
+  color: var(--foreground, #f1f5f9);
+  background: transparent;
+}
+
+.dark .pdf-toolbar button:hover {
+  background: var(--muted-bg, #334155);
+}
+
+.dark .pdf-toolbar button.active {
+  background: var(--primary, #3b82f6);
+  color: #fff;
+}
+
+.dark .pdf-toolbar .tb-sep {
+  background: var(--card-border, #334155);
+}
+
+.dark .pdf-toolbar select,
+.dark .pdf-toolbar input[type="color"],
+.dark .pdf-toolbar input[type="number"],
+.dark .pdf-toolbar input[type="range"] {
+  background: var(--card, #1e293b);
+  color: var(--foreground, #f1f5f9);
+  border-color: var(--card-border, #334155);
+}
+
+.dark .pdf-tool-options {
+  background: var(--card, #1e293b);
+  border-color: var(--card-border, #334155);
+}
+
+.dark .pdf-canvas-area {
+  background: #0f172a;
+}
+
+.dark .pdf-sidebar {
+  background: var(--card, #1e293b);
+  border-color: var(--card-border, #334155);
+}
+
+.dark .pdf-sidebar .thumb-item {
+  border-color: var(--card-border, #334155);
+}
+
+.dark .pdf-sidebar .thumb-item.active {
+  border-color: var(--primary, #3b82f6);
+}
+
+.dark .pdf-sidebar .thumb-label {
+  color: var(--muted, #94a3b8);
+}
+
+.dark .pdf-page-wrapper {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Keep PDF pages white even in dark mode */
+.dark .pdf-page-wrapper canvas.pdf-render-canvas {
+  background: #fff;
+}
+
+.dark .pdf-page-info {
+  color: var(--muted, #94a3b8);
+}
+
+.dark .pdf-upload-area {
+  background: var(--card, #1e293b);
+  border-color: var(--card-border, #334155);
+}
+
+.dark .pdf-upload-area:hover {
+  border-color: var(--primary, #3b82f6);
+  background: var(--muted-bg, #1e293b);
+}
+
+.dark .pdf-upload-area h2,
+.dark .pdf-upload-area p {
+  color: var(--foreground, #f1f5f9);
+}
+
+.dark .pdf-upload-area .upload-hint {
+  color: var(--muted, #94a3b8);
+}
+
+.dark .pdf-modal-overlay {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.dark .pdf-modal {
+  background: var(--card, #1e293b);
+  border-color: var(--card-border, #334155);
+}
+
+.dark .pdf-modal h3 {
+  color: var(--foreground, #f1f5f9);
+}
+
+.dark .pdf-modal canvas {
+  background: #fff;
+}
+
+.dark .pdf-loading {
+  color: var(--foreground, #f1f5f9);
+}
+
+.dark .pdf-error {
+  background: #2c0b0e;
+  border-color: #7f1d1d;
+  color: #f87171;
+}
+
+/* Text elements in dark mode - keep readable */
+.dark .pdf-existing-text.editing {
+  background: #fef3c7 !important;
+  color: #000 !important;
+}
+
+.dark .pdf-existing-text.modified {
+  background: #ffffff !important;
+  color: #000 !important;
+}
