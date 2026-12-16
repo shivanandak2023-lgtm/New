@@ -1519,7 +1519,7 @@ export default function PdfEditorPage() {
                           )}
 
                           {/* Existing PDF text layer (editable) */}
-                          <div className="pdf-text-layer" style={{ position: "absolute", inset: 0, zIndex: 2, pointerEvents: activeTool === "select" ? "auto" : "none" }}>
+                          <div className="pdf-text-layer" style={{ position: "absolute", inset: 0, zIndex: 8, pointerEvents: activeTool === "select" ? "auto" : "none" }}>
                             {pdfTextItems
                               .filter((t) => t.page === pageNum)
                               .map((t) => (
