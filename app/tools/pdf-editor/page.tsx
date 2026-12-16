@@ -115,6 +115,10 @@ export default function PdfEditorPage() {
     fontSize: number;
     fontFamily: string;
     modified: boolean;
+    pdfX: number;
+    pdfY: number;
+    pdfWidth: number;
+    pdfFontSize: number;
   }
   const [pdfTextItems, setPdfTextItems] = useState<PdfTextItem[]>([]);
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
@@ -287,6 +291,10 @@ export default function PdfEditorPage() {
               fontSize: fontSize * (viewport.width / renderScale) / pageViewport.width,
               fontFamily: ti.fontName?.includes("Bold") ? "Helvetica" : "Helvetica",
               modified: false,
+              pdfX: tx[4],
+              pdfY: tx[5],
+              pdfWidth: ti.width || 100,
+              pdfFontSize: fontSize,
             });
           }
         }
@@ -1067,37 +1075,56 @@ export default function PdfEditorPage() {
         }
       }
 
-      // Handle modified existing text items
+      // Handle modified existing text: rasterize page, paint over edits, re-embed
       const modifiedTexts = pdfTextItems.filter((t) => t.modified);
+      const helveticaFont = fontMap["Helvetica-0-0"];
+      const modsByPage = new Map<number, typeof modifiedTexts>();
       for (const t of modifiedTexts) {
-        const pageIdx = t.page - 1;
-        if (pageIdx < 0 || pageIdx >= pages.length) continue;
-        const pdfPage = pages[pageIdx];
-        const { width: pdfW, height: pdfH } = pdfPage.getSize();
-        const dims = pageDims.current.get(t.page);
-        if (!dims) continue;
-        const scaleX = pdfW / dims.w;
-        const scaleY = pdfH / dims.h;
-
-        // Whiteout original text position
-        pdfPage.drawRectangle({
-          x: t.x * scaleX - 1,
-          y: pdfH - t.y * scaleY - t.height * scaleY - 2,
-          width: t.width * scaleX + 4,
-          height: t.height * scaleY + 4,
-          color: rgb(1, 1, 1),
-        });
-
-        // Draw new text
-        const font = fontMap["Helvetica-0-0"];
-        const pdfFontSize = t.fontSize * scaleY;
-        pdfPage.drawText(t.text, {
-          x: t.x * scaleX,
-          y: pdfH - t.y * scaleY - pdfFontSize,
-          size: pdfFontSize,
-          font,
-          color: rgb(0, 0, 0),
-        });
+        const arr = modsByPage.get(t.page) || [];
+        arr.push(t);
+        modsByPage.set(t.page, arr);
+      }
+      if (modsByPage.size > 0) {
+        const pdfjs = await import("pdfjs-dist");
+        const srcPdf = await pdfjs.getDocument({ data: pdfBytes.slice(0) }).promise;
+        for (const [pageNum, mods] of modsByPage) {
+          const pageIdx = pageNum - 1;
+          if (pageIdx < 0 || pageIdx >= pages.length) continue;
+          const pdfPage = pages[pageIdx];
+          const { width: pdfW, height: pdfH } = pdfPage.getSize();
+          const srcPage = await srcPdf.getPage(pageNum);
+          const scale = 3;
+          const vp = srcPage.getViewport({ scale });
+          const tempCanvas = document.createElement("canvas");
+          tempCanvas.width = vp.width;
+          tempCanvas.height = vp.height;
+          const preCtx = tempCanvas.getContext("2d")!;
+          preCtx.fillStyle = "#ffffff";
+          preCtx.fillRect(0, 0, vp.width, vp.height);
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          await srcPage.render({ canvas: tempCanvas, viewport: vp } as any).promise;
+          // Paint white over original text positions on canvas
+          preCtx.fillStyle = "#ffffff";
+          for (const t of mods) {
+            const sx = (t.pdfX / pdfW) * vp.width;
+            const sy = ((pdfH - t.pdfY - t.pdfFontSize * 1.2) / pdfH) * vp.height;
+            const sw = (Math.max(t.pdfWidth, 200) / pdfW) * vp.width * 1.2;
+            const sh = ((t.pdfFontSize * 1.8) / pdfH) * vp.height;
+            preCtx.fillRect(sx - 4, sy - 4, sw + 8, sh + 8);
+          }
+          const pngDataUrl = tempCanvas.toDataURL("image/png");
+          const pngImage = await pdfDoc.embedPng(pngDataUrl);
+          pdfPage.drawImage(pngImage, { x: 0, y: 0, width: pdfW, height: pdfH });
+          for (const t of mods) {
+            pdfPage.drawText(t.text, {
+              x: t.pdfX,
+              y: t.pdfY,
+              size: t.pdfFontSize,
+              font: helveticaFont,
+              color: rgb(0, 0, 0),
+            });
+          }
+        }
       }
 
       const finalBytes = await pdfDoc.save();
@@ -1510,14 +1537,14 @@ export default function PdfEditorPage() {
                                     fontSize: t.fontSize * zoom,
                                     fontFamily: "Helvetica, Arial, sans-serif",
                                     lineHeight: 1.2,
-                                    color: editingTextId === t.id ? "#000" : "transparent",
-                                    background: editingTextId === t.id ? "#fff9c4" : "transparent",
+                                    color: (editingTextId === t.id || t.modified) ? "#000" : "transparent",
+                                    background: editingTextId === t.id ? "#fff9c4" : t.modified ? "#ffffff" : "transparent",
                                     cursor: "text",
                                     outline: editingTextId === t.id ? "2px solid #2563eb" : "none",
                                     borderRadius: 2,
-                                    padding: "0 1px",
+                                    padding: "0 2px",
                                     whiteSpace: "pre",
-                                    zIndex: editingTextId === t.id ? 100 : 3,
+                                    zIndex: editingTextId === t.id ? 100 : t.modified ? 10 : 3,
                                   }}
                                   onClick={(e) => {
                                     e.stopPropagation();
