@@ -200,10 +200,6 @@ export default function InvoiceGeneratorPage() {
 
         <div className="ad-placeholder mb-8">Advertisement</div>
 
-        <div className="tool-card mb-6">
-          <CurrencySelector onChange={setDisplayCurrency} className="mb-0" />
-        </div>
-
         {/* Business & Client Info */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
           <div className="tool-card">
@@ -298,12 +294,17 @@ export default function InvoiceGeneratorPage() {
                 className="input-field"
               >
                 <option value="$">$ (USD)</option>
-                <option value="€">&#8364; (EUR)</option>
-                <option value="£">&#163; (GBP)</option>
-                <option value="₹">&#8377; (INR)</option>
-                <option value="¥">&#165; (JPY)</option>
+                <option value="€">€ (EUR)</option>
+                <option value="£">£ (GBP)</option>
+                <option value="₹">₹ (INR)</option>
+                <option value="¥">¥ (JPY/CNY)</option>
                 <option value="A$">A$ (AUD)</option>
                 <option value="C$">C$ (CAD)</option>
+                <option value="R$">R$ (BRL)</option>
+                <option value="CHF ">CHF (Swiss)</option>
+                <option value="kr ">kr (SEK/NOK/DKK)</option>
+                <option value="₦">₦ (NGN)</option>
+                <option value="R ">R (ZAR)</option>
               </select>
             </div>
           </div>
