@@ -167,8 +167,8 @@ export default function TicTacToePage() {
   const [isDraw, setIsDraw] = useState(false);
   const [scores, setScores] = useState({ p1: 0, p2: 0, draws: 0 });
   const [lastPlaced, setLastPlaced] = useState<number | null>(null);
+  const aiThinkingRef = useRef(false);
   const [aiThinking, setAiThinking] = useState(false);
-  const aiTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const aiMark = playerMark === "X" ? "O" : "X";
   const isAiTurn =
@@ -177,47 +177,41 @@ export default function TicTacToePage() {
     !isDraw &&
     ((playerMark === "X" && !isXTurn) || (playerMark === "O" && isXTurn));
 
-  // Cleanup AI timeout on unmount
+  // AI move — use ref to prevent cleanup from killing the timeout
   useEffect(() => {
-    return () => {
-      if (aiTimeoutRef.current) clearTimeout(aiTimeoutRef.current);
-    };
-  }, []);
+    if (!isAiTurn || aiThinkingRef.current) return;
 
-  // AI move
-  useEffect(() => {
-    if (!isAiTurn || aiThinking) return;
-
+    aiThinkingRef.current = true;
     setAiThinking(true);
-    const currentBoard = [...board];
-    const currentIsXTurn = isXTurn;
-    aiTimeoutRef.current = setTimeout(() => {
-      const move = getAIMove(currentBoard, difficulty, aiMark, playerMark);
-      if (move === -1) { setAiThinking(false); return; }
-      const newBoard = [...currentBoard];
-      newBoard[move] = currentIsXTurn ? "X" : "O";
-      setBoard(newBoard);
-      setLastPlaced(move);
 
-      const { winner: w, line } = checkWinner(newBoard);
-      if (w) {
-        setWinner(w);
-        setWinLine(line);
-        setScores((s) => ({ ...s, p2: s.p2 + 1 }));
-      } else if (isBoardFull(newBoard)) {
-        setIsDraw(true);
-        setScores((s) => ({ ...s, draws: s.draws + 1 }));
+    const boardSnap = [...board];
+    const xTurnSnap = isXTurn;
+    const tid = setTimeout(() => {
+      const move = getAIMove(boardSnap, difficulty, aiMark, playerMark);
+      if (move !== -1) {
+        const newBoard = [...boardSnap];
+        newBoard[move] = xTurnSnap ? "X" : "O";
+        setBoard(newBoard);
+        setLastPlaced(move);
+
+        const { winner: w, line } = checkWinner(newBoard);
+        if (w) {
+          setWinner(w);
+          setWinLine(line);
+          setScores((s) => ({ ...s, p2: s.p2 + 1 }));
+        } else if (isBoardFull(newBoard)) {
+          setIsDraw(true);
+          setScores((s) => ({ ...s, draws: s.draws + 1 }));
+        }
+        setIsXTurn((t) => !t);
       }
-
-      setIsXTurn((t) => !t);
+      aiThinkingRef.current = false;
       setAiThinking(false);
-    }, 350);
+    }, 400);
 
-    return () => {
-      if (aiTimeoutRef.current) clearTimeout(aiTimeoutRef.current);
-    };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAiTurn, aiThinking]);
+    return () => clearTimeout(tid);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAiTurn]);
 
   const handleCellClick = useCallback(
     (index: number) => {
@@ -260,7 +254,7 @@ export default function TicTacToePage() {
     setIsDraw(false);
     setLastPlaced(null);
     setAiThinking(false);
-    if (aiTimeoutRef.current) clearTimeout(aiTimeoutRef.current);
+    aiThinkingRef.current = false;
   }, []);
 
   const newGame = useCallback(() => {
