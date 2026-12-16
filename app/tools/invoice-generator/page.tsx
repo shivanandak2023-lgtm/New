@@ -2,6 +2,8 @@
 
 import { useState, useRef, useEffect } from "react";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
+import CurrencySelector from "@/components/CurrencySelector";
+import { getCurrencyFromStorage, type Currency } from "@/lib/currency";
 
 const META = {
   title: "Free Invoice Generator - Create & Download PDF Invoices",
@@ -41,6 +43,10 @@ export default function InvoiceGeneratorPage() {
   const [notes, setNotes] = useState("");
   const [currency, setCurrency] = useState("$");
   const printRef = useRef<HTMLDivElement>(null);
+
+  const handleCurrencyChange = (c: Currency) => {
+    setCurrency(c.symbol);
+  };
 
   function updateItem(id: number, field: keyof InvoiceItem, value: string) {
     setItems((prev) =>
@@ -284,24 +290,7 @@ export default function InvoiceGeneratorPage() {
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Currency</label>
-              <select
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-                className="input-field"
-              >
-                <option value="$">$ (USD)</option>
-                <option value="€">€ (EUR)</option>
-                <option value="£">£ (GBP)</option>
-                <option value="₹">₹ (INR)</option>
-                <option value="¥">¥ (JPY/CNY)</option>
-                <option value="A$">A$ (AUD)</option>
-                <option value="C$">C$ (CAD)</option>
-                <option value="R$">R$ (BRL)</option>
-                <option value="CHF ">CHF (Swiss)</option>
-                <option value="kr ">kr (SEK/NOK/DKK)</option>
-                <option value="₦">₦ (NGN)</option>
-                <option value="R ">R (ZAR)</option>
-              </select>
+              <CurrencySelector onChange={handleCurrencyChange} className="mb-0" />
             </div>
           </div>
         </div>
