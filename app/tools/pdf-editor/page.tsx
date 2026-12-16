@@ -1531,9 +1531,9 @@ export default function PdfEditorPage() {
                                   style={{
                                     position: "absolute",
                                     left: t.x * zoom,
-                                    top: t.y * zoom,
-                                    minWidth: t.width * zoom,
-                                    minHeight: t.height * zoom,
+                                    top: (t.y - 2) * zoom,
+                                    minWidth: (t.width + 20) * zoom,
+                                    minHeight: (t.height + 4) * zoom,
                                     fontSize: t.fontSize * zoom,
                                     fontFamily: "Helvetica, Arial, sans-serif",
                                     lineHeight: 1.2,
@@ -1542,7 +1542,7 @@ export default function PdfEditorPage() {
                                     cursor: "text",
                                     outline: editingTextId === t.id ? "2px solid #2563eb" : "none",
                                     borderRadius: 2,
-                                    padding: "0 2px",
+                                    padding: "2px 4px",
                                     whiteSpace: "pre",
                                     zIndex: editingTextId === t.id ? 100 : t.modified ? 10 : 3,
                                   }}
