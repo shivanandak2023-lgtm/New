@@ -156,19 +156,18 @@ export default function CropPdfPage() {
       const pc = pdf.getPageCount();
       setPageCount(pc);
       setCurrentPage(1);
-      await renderPage(1, canvasRef.current);
     } catch {
       setPageCount(0);
     }
   }
 
-  /* re-render on page change */
+  /* render when page changes or file loads (canvas must be mounted first) */
   useEffect(() => {
-    if (file && pageCount > 0) {
+    if (file && pageCount > 0 && canvasRef.current) {
       renderPage(currentPage, canvasRef.current);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPage]);
+  }, [currentPage, pageCount, file]);
 
   /* ---- presets ---- */
   useEffect(() => {
