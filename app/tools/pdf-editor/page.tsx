@@ -1567,19 +1567,20 @@ export default function PdfEditorPage() {
                                         const ctx = canvas.getContext("2d");
                                         if (ctx) {
                                           const s = renderScale;
-                                          // White rectangle — exact font size, no bleed
+                                          // White rectangle — tight to text only
                                           ctx.fillStyle = "#ffffff";
+                                          const fh = t.fontSize * 0.85;
                                           ctx.fillRect(
                                             (t.x - 1) * s,
-                                            (t.y + 1) * s,
+                                            (t.y + 2) * s,
                                             (t.width + 20) * s,
-                                            (t.fontSize) * s
+                                            fh * s
                                           );
                                           // Draw new text on canvas
                                           ctx.fillStyle = "#000000";
-                                          ctx.font = `${t.fontSize * s}px Helvetica, Arial, sans-serif`;
+                                          ctx.font = `${fh * s}px Helvetica, Arial, sans-serif`;
                                           ctx.textBaseline = "top";
-                                          ctx.fillText(newText, t.x * s, (t.y + 1) * s);
+                                          ctx.fillText(newText, t.x * s, (t.y + 2) * s);
                                         }
                                       }
                                     }
