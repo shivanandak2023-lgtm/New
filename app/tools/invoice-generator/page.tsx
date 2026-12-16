@@ -276,17 +276,19 @@ ${paymentLine}${notesBlock}
       <meta name="twitter:title" content={META.title} />
       <meta name="twitter:description" content={META.description} />
 
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="mb-6">
           <a href="/" className="text-sm text-[var(--primary)] hover:underline">&larr; All Tools</a>
         </div>
 
         <h1 className="text-3xl font-extrabold mb-2">Invoice Generator</h1>
-        <p style={{ color: "var(--muted)" }} className="mb-8">
-          Create professional invoices with 5 templates, custom colors, logo upload, discounts, and live preview. Download as PDF for free.
+        <p style={{ color: "var(--muted)" }} className="mb-6">
+          Create professional invoices with 5 templates, custom colors, and live preview.
         </p>
 
-        <div className="ad-placeholder mb-8">Advertisement</div>
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-6">
+        {/* LEFT: Form */}
+        <div>
 
         {/* Template Selector */}
         <div className="tool-card mb-6">
@@ -399,7 +401,7 @@ ${paymentLine}${notesBlock}
         {/* Invoice Details */}
         <div className="tool-card mb-6">
           <h2 className="font-bold text-lg mb-4">Invoice Details</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium mb-1">Invoice #</label>
               <input type="text" value={invoiceNumber} onChange={(e) => setInvoiceNumber(e.target.value)} className="input-field" />
@@ -526,22 +528,43 @@ ${paymentLine}${notesBlock}
           </div>
         </div>
 
-        {/* Live Preview */}
-        <div className="tool-card mb-8">
+        <div ref={printRef} className="hidden" />
+        </div>{/* END LEFT */}
+
+        {/* RIGHT: Live Preview (sticky) */}
+        <div className="hidden lg:block">
+          <div className="sticky top-20">
+            <div className="tool-card">
+              <h2 className="font-bold text-lg mb-3">Live Preview</h2>
+              <div className="border border-[var(--card-border)] rounded-lg overflow-hidden" style={{ background: "#fff" }}>
+                <iframe
+                  srcDoc={previewHTML}
+                  title="Invoice Preview"
+                  className="w-full border-0"
+                  style={{ height: 560, pointerEvents: "none" }}
+                />
+              </div>
+              <div className="text-center mt-3">
+                <button onClick={handlePrint} className="btn-primary px-6 py-2 text-sm w-full">Download as PDF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile preview (below form) */}
+        <div className="lg:hidden tool-card mb-8">
           <h2 className="font-bold text-lg mb-3">Live Preview</h2>
           <div className="border border-[var(--card-border)] rounded-lg overflow-hidden" style={{ background: "#fff" }}>
             <iframe
               srcDoc={previewHTML}
               title="Invoice Preview"
               className="w-full border-0"
-              style={{ height: 600, pointerEvents: "none" }}
+              style={{ height: 500, pointerEvents: "none" }}
             />
           </div>
         </div>
 
-        <div ref={printRef} className="hidden" />
-
-        <div className="ad-placeholder mb-8">Advertisement</div>
+        </div>{/* END grid */}
 
         {/* SEO Content */}
         <div className="seo-content tool-card">
