@@ -4,9 +4,9 @@ import { useState, useRef } from "react";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
 
 const META = {
-  title: "Online Clipboard - Share Text & Files Between Devices with Code",
-  description: "Share text, code, PDFs, images between devices instantly with a 4-digit code. No signup, no app. Works on any device. Free online clipboard.",
-  keywords: "online clipboard, share text between devices, share pdf between devices, clipboard share, file sharing, cross device clipboard, send file with code",
+  title: "Online Clipboard — Copy Paste & Share Text, PDF, Files Between Devices",
+  description: "Free online copy paste clipboard. Share text, PDFs, images, code between phone and laptop instantly with a 4-digit code. No signup, no app. Works on any device.",
+  keywords: "online clipboard, copy paste online, online copy paste tool, share text between devices, online text share, share pdf online, clipboard share, copy paste text online, send text to another device, cross device clipboard, online paste tool, share file between phone and laptop, text sharing tool, online clipboard tool free, copy paste between devices, transfer text between devices",
 };
 
 const MAX_TEXT = 500000;

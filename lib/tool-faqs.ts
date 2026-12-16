@@ -1,4 +1,11 @@
 export const TOOL_FAQS: Record<string, { question: string; answer: string }[]> = {
+  "clipboard-share": [
+    { question: "How do I copy paste text between my phone and laptop?", answer: "Use our online clipboard tool — paste your text on one device, get a 4-digit code, then enter that code on your other device to retrieve the text instantly. No app installation or signup needed." },
+    { question: "Can I share PDF files between devices online?", answer: "Yes, our online clipboard supports sharing PDFs, images, documents, and ZIP files up to 4MB. Upload the file on one device, get a code, and download it on any other device using that code." },
+    { question: "Is the online clipboard secure?", answer: "All shared content is stored temporarily in memory and automatically deleted after 10 minutes. Nothing is saved to disk or logged. For highly sensitive files, we recommend encrypted transfer services." },
+    { question: "Do I need to install an app to use the online clipboard?", answer: "No app or software installation is needed. The clipboard works entirely in your web browser on any device — phone, tablet, laptop, or desktop. Just open the page and start sharing." },
+    { question: "How long does shared content stay available?", answer: "Shared text and files are available for 10 minutes after creation. After that, they are automatically deleted. Each share gets a unique 4-digit code that can only be used to retrieve the content once." },
+  ],
   "hourly-to-salary-converter": [
     { question: "How do I convert my hourly wage to an annual salary?", answer: "Multiply your hourly rate by the number of hours you work per week, then multiply by 52 weeks. For a standard 40-hour week: Hourly Rate × 40 × 52 = Annual Salary. For example, $20/hour × 40 × 52 = $41,600 per year." },
     { question: "How do I convert a salary to an hourly rate?", answer: "Divide your annual salary by the total number of working hours in a year. For a standard 40-hour week: Annual Salary ÷ 2,080 = Hourly Rate. For example, $50,000 ÷ 2,080 = $24.04 per hour." },
