@@ -373,4 +373,5 @@ export const TOOLS: Tool[] = [
   { name: "オンラインクリップボード", slug: "jp-clipboard", description: "4桁のコードでデバイス間でテキスト・ファイルを共有", category: "text", icon: "🇯🇵", keywords: ["オンラインクリップボード", "テキスト共有", "ファイル共有", "デバイス間共有", "クリップボード"] },
   // PDF Editor
   { name: "PDF Editor", slug: "pdf-editor", description: "Edit PDFs online — add text, images, signatures, shapes, and annotations", category: "file", icon: "📝", keywords: ["pdf editor", "edit pdf online", "pdf editor free", "add text to pdf", "pdf annotation", "sign pdf online"] },
+  { name: "IPL 2027 Auction Tracker", slug: "ipl-auction-2027", description: "IPL 2027 mini auction live — players sold, prices, team squads and remaining purse", category: "generators", icon: "🏏", keywords: ["IPL auction 2027", "IPL 2027 players sold", "IPL auction live", "IPL mini auction", "IPL 2027 squad list"] },
 ];
