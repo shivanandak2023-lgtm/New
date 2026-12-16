@@ -1537,14 +1537,14 @@ export default function PdfEditorPage() {
                                     fontSize: t.fontSize * zoom,
                                     fontFamily: "Helvetica, Arial, sans-serif",
                                     lineHeight: 1.2,
-                                    color: (editingTextId === t.id || t.modified) ? "#000" : "transparent",
-                                    background: editingTextId === t.id ? "#fff9c4" : t.modified ? "#ffffff" : "transparent",
+                                    color: editingTextId === t.id ? "#000" : "transparent",
+                                    background: editingTextId === t.id ? "#fff9c4" : "transparent",
                                     cursor: "text",
                                     outline: editingTextId === t.id ? "2px solid #2563eb" : "none",
                                     borderRadius: 2,
                                     padding: "2px 4px",
                                     whiteSpace: "pre",
-                                    zIndex: editingTextId === t.id ? 100 : t.modified ? 10 : 3,
+                                    zIndex: editingTextId === t.id ? 100 : 3,
                                   }}
                                   onClick={(e) => {
                                     e.stopPropagation();
@@ -1561,9 +1561,30 @@ export default function PdfEditorPage() {
                                             : item
                                         )
                                       );
+                                      // Paint white + new text directly on the display canvas
+                                      const canvas = canvasRefs.current.get(t.page);
+                                      if (canvas) {
+                                        const ctx = canvas.getContext("2d");
+                                        if (ctx) {
+                                          const s = renderScale;
+                                          // White rectangle over original text
+                                          ctx.fillStyle = "#ffffff";
+                                          ctx.fillRect(
+                                            (t.x - 2) * s,
+                                            (t.y - 2) * s,
+                                            (t.width + 24) * s,
+                                            (t.height + 6) * s
+                                          );
+                                          // Draw new text on canvas
+                                          ctx.fillStyle = "#000000";
+                                          ctx.font = `${t.fontSize * s}px Helvetica, Arial, sans-serif`;
+                                          ctx.textBaseline = "top";
+                                          ctx.fillText(newText, t.x * s, (t.y + 1) * s);
+                                        }
+                                      }
                                     }
                                     setEditingTextId(null);
-                                  }}
+                                  }
                                   onKeyDown={(e) => {
                                     if (e.key === "Escape") {
                                       e.currentTarget.blur();
