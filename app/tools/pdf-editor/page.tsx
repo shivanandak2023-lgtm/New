@@ -1584,7 +1584,7 @@ export default function PdfEditorPage() {
                                       }
                                     }
                                     setEditingTextId(null);
-                                  }
+                                  }}
                                   onKeyDown={(e) => {
                                     if (e.key === "Escape") {
                                       e.currentTarget.blur();
