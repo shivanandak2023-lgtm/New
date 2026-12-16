@@ -43,7 +43,13 @@ const PLAYERS_SOLD: Player[] = [
   { name: "Prashant Veer", team: "CSK", price: 30, role: "Bowler", country: "IND", basePrice: 30 },
   { name: "Siddharth Joon", team: "LSG", price: 1975, role: "All-rounder", country: "IND", basePrice: 30 },
   { name: "Tejasvi Dahiya", team: "PBKS", price: 80, role: "WK-Batter", country: "IND", basePrice: 30 },
-  { name: "Ravi Singh", team: "SRH", price: 320, role: "Batter", country: "IND", basePrice: 30 },
+  { name: "Ravi Singh", team: "SRH", price: 200, role: "Batter", country: "IND", basePrice: 30 },
+  { name: "Bailapudi Yeswanth", team: "SRH", price: 1525, role: "Batter", country: "IND", basePrice: 30 },
+  { name: "Abhishek Porel", team: "SRH", price: 300, role: "WK-Batter", country: "IND", basePrice: 30 },
+  { name: "Raj Limbani", team: "LSG", price: 30, role: "Bowler", country: "IND", basePrice: 30 },
+  { name: "Onkar Tarmale", team: "KKR", price: 30, role: "Bowler", country: "IND", basePrice: 30 },
+  { name: "Pratyush Kumar", team: "RCB", price: 30, role: "All-rounder", country: "IND", basePrice: 30 },
+  { name: "Abhilash Shetty", team: "SRH", price: 30, role: "Bowler", country: "IND", basePrice: 30 },
 ];
 
 const TEAM_COLORS: Record<string, string> = {
