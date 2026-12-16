@@ -1567,20 +1567,35 @@ export default function PdfEditorPage() {
                                         const ctx = canvas.getContext("2d");
                                         if (ctx) {
                                           const s = renderScale;
-                                          // White rectangle — use exact extracted height
+                                          // Measure actual text height from canvas
+                                          const font = `${t.fontSize * s}px Helvetica, Arial, sans-serif`;
+                                          ctx.font = font;
+                                          const metrics = ctx.measureText(t.originalText);
+                                          const ascent = metrics.actualBoundingBoxAscent || t.fontSize * s * 0.8;
+                                          const descent = metrics.actualBoundingBoxDescent || t.fontSize * s * 0.2;
+                                          const textH = ascent + descent;
+                                          const newMetrics = ctx.measureText(newText);
+                                          const newW = newMetrics.width;
+                                          const origW = metrics.width;
+                                          const whiteW = Math.max(origW, newW, t.width * s) + 4;
+
+                                          // White rectangle — exact measured height
                                           ctx.fillStyle = "#ffffff";
-                                          const rh = t.height - 4;
                                           ctx.fillRect(
-                                            (t.x - 1) * s,
-                                            (t.y + 2) * s,
-                                            (t.width + 20) * s,
-                                            rh * s
+                                            t.x * s - 1,
+                                            t.y * s + (t.fontSize * s - textH) * 0.5,
+                                            whiteW,
+                                            textH + 2
                                           );
-                                          // Draw new text — fit within the rect
+                                          // Draw new text at same position
                                           ctx.fillStyle = "#000000";
-                                          ctx.font = `${rh * s}px Helvetica, Arial, sans-serif`;
+                                          ctx.font = font;
                                           ctx.textBaseline = "top";
-                                          ctx.fillText(newText, t.x * s, (t.y + 2) * s);
+                                          ctx.fillText(
+                                            newText,
+                                            t.x * s,
+                                            t.y * s + (t.fontSize * s - textH) * 0.5 + 1
+                                          );
                                         }
                                       }
                                     }
