@@ -477,9 +477,10 @@
   box-shadow: 0 2px 8px rgba(0,0,0,0.15);
 }
 .pdf-existing-text.modified {
-  background: rgba(37, 99, 235, 0.06) !important;
-  outline: 1px solid rgba(37, 99, 235, 0.2);
-  color: #000 !important;
+  background: transparent !important;
+  outline: none !important;
+  color: transparent !important;
+  pointer-events: none;
 }
 
 /* ===== Dark Mode ===== */
@@ -608,6 +609,7 @@
 }
 
 .dark .pdf-existing-text.modified {
-  background: #ffffff !important;
-  color: #000 !important;
+  background: transparent !important;
+  color: transparent !important;
+  pointer-events: none;
 }
